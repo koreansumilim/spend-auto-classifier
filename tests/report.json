@@ -1,0 +1,937 @@
+{
+  "project": "projects/spend-auto-classifier",
+  "title": "카드·통장 내역 1초 자동 분류기",
+  "standard_date": "2026-12-20",
+  "started_at": "2026-12-20T18:00:11+09:00",
+  "finished_at": "2026-12-20T18:00:23+09:00",
+  "base_url": "http://127.0.0.1:58185/",
+  "summary": {
+    "total": 108,
+    "passed": 108,
+    "failed": 0
+  },
+  "checks": [
+    {
+      "id": "server.serves",
+      "name": "로컬 HTTP 서버가 index.html 서빙",
+      "ok": true,
+      "detail": "http://127.0.0.1:58185/"
+    },
+    {
+      "id": "config.aiFinder_active",
+      "name": "config.js aiFinderBanner 라이브 활성(enabled:true) + 링크·CTA·noopener",
+      "ok": true,
+      "detail": "aiFinderBanner → ai-income-finder"
+    },
+    {
+      "id": "config.coupang_placeholder",
+      "name": "config.js coupangActive:false 플레이스홀더 + 공식 대가성 문구·url 준비",
+      "ok": true,
+      "detail": "coupangActive:false + 대가성 문구 포함"
+    },
+    {
+      "id": "config.adsense_ready",
+      "name": "config.js adsense 준비 슬롯(enabled:false · client·slot 키 존재)",
+      "ok": true,
+      "detail": "adsense disabled by default"
+    },
+    {
+      "id": "config.siteUrl",
+      "name": "config.js siteUrl이 배포 주소(koreansumilim.github.io/spend-auto-classifier/)",
+      "ok": true,
+      "detail": "siteUrl OK"
+    },
+    {
+      "id": "static.robots",
+      "name": "robots.txt 존재 · 크롤링 허용 + Sitemap 주소",
+      "ok": true,
+      "detail": "User-agent: * | Allow: / |  | Sitemap: https://koreansumilim.github.io/spend-auto-classifier/sitemap.xml"
+    },
+    {
+      "id": "static.sitemap",
+      "name": "sitemap.xml 존재 · <loc> 배포 주소·lastmod 2026-12-20",
+      "ok": true,
+      "detail": "sitemap OK"
+    },
+    {
+      "id": "static.nojekyll",
+      "name": ".nojekyll 파일 존재",
+      "ok": true,
+      "detail": ".nojekyll"
+    },
+    {
+      "id": "seo.lang_title",
+      "name": "lang=ko · title에 카드·통장·자동 분류기 포함",
+      "ok": true,
+      "detail": "카드·통장 내역 1초 자동 분류기 | 세금·가계부 무료 정리"
+    },
+    {
+      "id": "seo.description",
+      "name": "meta description 80~200자 · 핵심 키워드 포함",
+      "ok": true,
+      "detail": "131자"
+    },
+    {
+      "id": "seo.keywords",
+      "name": "meta keywords에 주요 검색어 포함",
+      "ok": true,
+      "detail": "카드 내역 분류, 통장 내역 정리, 가계부 자동 분류, 사업자 경비 분류, 프리랜서 세무 정리, 경비 증빙 "
+    },
+    {
+      "id": "seo.og",
+      "name": "OG(type·title·description·image·locale·url) + Twitter 카드 + canonical",
+      "ok": true,
+      "detail": "카드·통장 내역 1초 자동 분류기 | 세금·가계부 무료 / https://koreansumilim.github.io/spend-auto-classifier/previews/og.png"
+    },
+    {
+      "id": "seo.viewport",
+      "name": "viewport 메타 존재",
+      "ok": true,
+      "detail": "width=device-width, initial-scale=1, viewport-fit=cover"
+    },
+    {
+      "id": "seo.h1",
+      "name": "h1에 '카드·통장 내역'·'1초'·'자동 분류' 문구",
+      "ok": true,
+      "detail": "카드·통장 내역, 1초 만에 자동 분류 끝."
+    },
+    {
+      "id": "seo.jsonld",
+      "name": "JSON-LD FAQPage 8문항 + Question/Answer 유효 + WebApplication(url)",
+      "ok": true,
+      "detail": "FAQ 8문항 · LD 2개"
+    },
+    {
+      "id": "seo.faq_match",
+      "name": "화면 FAQ(details) 8문항 질문 == JSON-LD 질문",
+      "ok": true,
+      "detail": "화면 8 / LD 8"
+    },
+    {
+      "id": "privacy.banner",
+      "name": "히어로에 '100% 브라우저 로컬 처리' 개인정보 보호 배너 노출",
+      "ok": true,
+      "detail": "100% 브라우저 로컬 처리  파일이 서버로 전송되지 않아요. 내역은 이 브라우저 안에서만 읽고 분류하며, 새로고침하면 바로 사라집니다."
+    },
+    {
+      "id": "privacy.chips",
+      "name": "지원 형식·은행/카드 칩 8종 + '서버 전송 없음' 칩",
+      "ok": true,
+      "detail": "신한카드, 국민카드, 삼성카드, 현대카드, 토스뱅크, 카카오뱅크, CSV · TSV · XLSX, 서버 전송 없음"
+    },
+    {
+      "id": "content.categories",
+      "name": "7개 카테고리 가이드 카드(식비·교통·통신·쇼핑·접대·공과금·기타)",
+      "ok": true,
+      "detail": "식비·카페 / 교통·주유·차량 / 통신·구독·IT / 소모품·사무·쇼핑 / 접대·모임·경조사 / 공과금·세금·임대 / 기타·미분류"
+    },
+    {
+      "id": "content.disclaimer",
+      "name": "푸터에 키워드 기반 참고용·세무사/홈택스 확인 안내",
+      "ok": true,
+      "detail": "footer disclaimer OK"
+    },
+    {
+      "id": "initial.state",
+      "name": "초기 상태: 결과 숨김 · 매핑 패널 숨김 · 붙여넣기 숨김 · 세무 모드 기본",
+      "ok": true,
+      "detail": "{\"resultHidden\": true, \"mappingHidden\": true, \"pasteHidden\": true, \"taxChecked\": true, \"activeElemen"
+    },
+    {
+      "id": "initial.ids",
+      "name": "필수 DOM id 33개 모두 존재 · 파일 입력 accept · 드롭존 role/tabindex",
+      "ok": true,
+      "detail": "ids OK"
+    },
+    {
+      "id": "slots.ai_active",
+      "name": "AI 부수익 1분 진단기 배너 활성: 배지·제목·설명·무료 note·CTA·링크(_blank/noopener)",
+      "ok": true,
+      "detail": "가계부 정리 끝났다면, 월 50만 원 AI 부수익 루트 1 · https://koreansumilim.github.io/ai-income-finder/"
+    },
+    {
+      "id": "slots.coupang_off",
+      "name": "쿠팡 파트너스 슬롯 기본 숨김(data-slot-state=off, coupangActive:false)",
+      "ok": true,
+      "detail": "coupang slot off"
+    },
+    {
+      "id": "slots.adsense_container",
+      "name": "AdSense 준비 컨테이너 존재 · 숨김 · data-ad-ready/slot 속성 · 외부 스크립트 없음",
+      "ok": true,
+      "detail": "ad container ready (hidden)"
+    },
+    {
+      "id": "api.exists",
+      "name": "window.SpendClassifier 공개 API 존재",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "id": "logic.classify",
+      "name": "키워드 자동 분류 40케이스 전부 기대 카테고리 일치",
+      "ok": true,
+      "detail": "40/40"
+    },
+    {
+      "id": "logic.classify_keyword",
+      "name": "분류된 거래는 매칭 키워드를 근거로 반환 (미분류는 빈 키워드)",
+      "ok": true,
+      "detail": "evidence OK"
+    },
+    {
+      "id": "logic.parseAmount",
+      "name": "금액 파싱 9케이스(콤마·원·괄호 음수·빈값)",
+      "ok": true,
+      "detail": "[1234500, 12000, 23000, -5000, -3000, None, None, 0, 12345]"
+    },
+    {
+      "id": "logic.parseDate",
+      "name": "날짜 파싱 6형식 → YYYY-MM-DD 정규화",
+      "ok": true,
+      "detail": "['2026-12-01', '2026-12-01', '2026-12-01', '2026-12-01', '2026-12-05', '2026-12-20']"
+    },
+    {
+      "id": "logic.parseDelimited",
+      "name": "CSV 따옴표·TSV 탭·세미콜론·CRLF·빈 행 제거 파싱",
+      "ok": true,
+      "detail": "CSV/TSV/; 파싱 OK"
+    },
+    {
+      "id": "logic.detectMapping",
+      "name": "헤더 자동 매핑 8개 카드·은행 형식 전부 인식(입금/출금 충돌 없음)",
+      "ok": true,
+      "detail": "8/8"
+    },
+    {
+      "id": "logic.preamble",
+      "name": "앞에 안내 문장이 있는 통장 CSV에서도 헤더 행(3번째) 자동 탐지",
+      "ok": true,
+      "detail": "{\"headerIdx\": 3, \"auto\": true, \"txs\": [{\"m\": \"스타벅스 코리아\", \"a\": 5600, \"c\": \"food\", \"k\": \"expense\"}]}"
+    },
+    {
+      "id": "logic.sample_mapping",
+      "name": "샘플 CSV 자동 매핑(거래일시/적요/출금/입금) + 헤더 탐지",
+      "ok": true,
+      "detail": "{\"date\": 0, \"merchant\": 1, \"amount\": 2, \"deposit\": 3, \"memo\": null}"
+    },
+    {
+      "id": "logic.sample_totals",
+      "name": "샘플 집계: 총 지출 995,000원 · 지출 24건 · 입금 1건 3,200,000원",
+      "ok": true,
+      "detail": "995000 / 24 / 3200000"
+    },
+    {
+      "id": "logic.sample_bycat",
+      "name": "샘플 카테고리별 금액: 식비 40,900 · 교통 142,200 · 통신 102,400 · 쇼핑 91,500 · 접대 184,000 · 공과금 419,000 · 기타 15,000",
+      "ok": true,
+      "detail": "{\"food\": [40900, 4], \"transport\": [142200, 4], \"telecom\": [102400, 4], \"supplies\": [91500, 5], \"gathering\": [184000, 2], \"bills\": [419000, 4], \"etc\": [15000, 1]}"
+    },
+    {
+      "id": "logic.sample_top",
+      "name": "최다 지출 카테고리 = 공과금·세금·임대 419,000원 (42.1%)",
+      "ok": true,
+      "detail": "['bills', 419000, 42.1]"
+    },
+    {
+      "id": "logic.sample_deductible",
+      "name": "세무 증빙 참고 합계 = 공제 가능 항목 합계 755,100원",
+      "ok": true,
+      "detail": "755100"
+    },
+    {
+      "id": "logic.csv_serialize",
+      "name": "toCSV: 8열 헤더 · 26행(헤더+25) · 입금은 '수입(지출제외)'·힌트 '-'",
+      "ok": true,
+      "detail": "2026-12-08,급여,3200000,수입(지출제외),-,,N,"
+    },
+    {
+      "id": "logic.export_filename",
+      "name": "내보내기 파일명 = 분류완료_가계부_세무정리.csv",
+      "ok": true,
+      "detail": "분류완료_가계부_세무정리.csv"
+    },
+    {
+      "id": "sample.file_meta",
+      "name": "샘플 로드: 결과 표시 · 파일명 · 컬럼 자동 인식 요약",
+      "ok": true,
+      "detail": "총 25건 · 지출 24건 · 입금 1건 · 컬럼 자동 인식 (날짜=거래일시 · 가맹점=적요 · 금액=출금 · 입금=입금)"
+    },
+    {
+      "id": "sample.summary",
+      "name": "요약 카드: 총 지출 995,000원 · 지출 24건 · 최다 공과금·세금·임대(419,000원·42.1%) · 세무 증빙 755,100원",
+      "ok": true,
+      "detail": "995,000원 / 24건 / 공과금·세금·임대 419,000원 · 42.1% / 755,100원"
+    },
+    {
+      "id": "sample.summary_sub",
+      "name": "요약 보조 문구: 입금 1건 별도(3,200,000원) · 지출 24건 입금 제외",
+      "ok": true,
+      "detail": "지출 24건 · 입금 제외 / 입금 1건 별도 (3,200,000원)"
+    },
+    {
+      "id": "sample.donut",
+      "name": "도넛 차트: 총 995,000원 · 7개 카테고리 세그먼트(금액 내림차순)",
+      "ok": true,
+      "detail": "['bills', 'gathering', 'transport', 'telecom', 'supplies', 'food', 'etc']"
+    },
+    {
+      "id": "sample.bars",
+      "name": "가로 막대 차트 7종: 공과금 419,000원(42.1%) · 식비 40,900원(4.1%) · 기타 15,000원(1.5%)",
+      "ok": true,
+      "detail": "bills 419,000원 42.1% · food 40,900원"
+    },
+    {
+      "id": "sample.table_rows",
+      "name": "분류 표 25행(지출 24 + 입금 1) · 셀렉트 24개 · 입금 행은 수입 배지",
+      "ok": true,
+      "detail": "25행 / 25건"
+    },
+    {
+      "id": "sample.row_categories",
+      "name": "주요 거래 자동 분류 일치(스타벅스=식비 · 카카오T=교통 · 넷플릭스=통신 · 쿠팡=쇼핑 · 회식/화환=접대 · 관리비=공과금 · 철물점=기타 · KTX=교통)",
+      "ok": true,
+      "detail": "14건 일치"
+    },
+    {
+      "id": "sample.evidence",
+      "name": "자동 분류 근거 표시: '매칭: 스타벅스' · '매칭: 카카오t' · 키워드 없음(철물점)",
+      "ok": true,
+      "detail": "매칭: 스타벅스 / 키워드 없음"
+    },
+    {
+      "id": "sample.tax_hints",
+      "name": "세무 힌트 열: 공과금=공제 가능 · 식비=주의 · 기타=확인 필요",
+      "ok": true,
+      "detail": "bills=공제 가능 food=주의 etc=확인 필요"
+    },
+    {
+      "id": "sample.footnote",
+      "name": "표 아래 입금 제외 안내(입금 1건 · 3,200,000원)",
+      "ok": true,
+      "detail": "입금 1건 · 합계 3,200,000원은 지출 합계와 카테고리 비중에서 제외됩니다. 분류 결과는 키워드 기반 참고용입니다. 셀"
+    },
+    {
+      "id": "slots.position",
+      "name": "광고·제휴 슬롯이 결과(#result) 아래에 위치",
+      "ok": true,
+      "detail": "below result"
+    },
+    {
+      "id": "sample.mode_note",
+      "name": "기본 세무 경비 모드 안내 문구 노출",
+      "ok": true,
+      "detail": "세무 경비 모드 — 거래마다 공제 가능·주의 힌트와 세무 증빙 참고 합계를 함께 보여드려요"
+    },
+    {
+      "id": "reassign.category",
+      "name": "철물점(미분류) → 소모품·사무·쇼핑 재지정: 셀렉트 값 변경 + '직접 지정' 배지 + 토스트",
+      "ok": true,
+      "detail": "supplies · 키워드 없음직접 지정"
+    },
+    {
+      "id": "reassign.totals",
+      "name": "재지정 즉시 합계·차트 갱신: 총액 995,000원 유지 · 세무 증빙 770,100원 · 소모품 106,500원 · 기타 0원",
+      "ok": true,
+      "detail": "tax 770,100원 · supplies 106,500원 (10.7%) · etc 0원"
+    },
+    {
+      "id": "reassign.select_style",
+      "name": "재지정한 셀렉트 테두리·배경이 카테고리 색으로 변경",
+      "ok": true,
+      "detail": "rgb(46, 155, 196)"
+    },
+    {
+      "id": "reassign.second",
+      "name": "스타벅스(식비) → 접대·모임·경조사 재지정: 식비 35,300원 · 접대 189,600원 · 세무 증빙 770,100원 유지(둘 다 주의 항목)",
+      "ok": true,
+      "detail": "770,100원 / food 35,300 / gathering 189,600"
+    },
+    {
+      "id": "reassign.revert",
+      "name": "원래 자동 분류로 되돌리면 '직접 지정' 배지 제거 · 식비 40,900원 복원",
+      "ok": true,
+      "detail": "food overlay=False tax=770,100원"
+    },
+    {
+      "id": "reassign.restore_etc",
+      "name": "철물점을 기타·미분류로 되돌려 원상 복구 (기타 15,000원 · 세무 증빙 755,100원)",
+      "ok": true,
+      "detail": "15,000원 · tax 755,100원"
+    },
+    {
+      "id": "mode.household_ui",
+      "name": "생활 가계부 모드: #result.mode-household · 안내 문구 전환",
+      "ok": true,
+      "detail": "생활 가계부 모드 — 세무 힌트는 숨기고 총지출·카테고리 비중·최대 지출 1건 중심으로 간"
+    },
+    {
+      "id": "mode.household_taxcol_hidden",
+      "name": "생활 가계부 모드: 표의 세무 힌트 열 숨김(헤더·셀 display none, 보이는 셀 5개)",
+      "ok": true,
+      "detail": "th=none td=none visible=5"
+    },
+    {
+      "id": "mode.household_card",
+      "name": "생활 가계부 모드 4번째 카드: '최대 지출 1건' 210,000원 (아파트 관리비 · 공과금·세금·임대)",
+      "ok": true,
+      "detail": "최대 지출 1건 210,000원 — 아파트 관리비 · 공과금·세금·임대"
+    },
+    {
+      "id": "mode.tax_back",
+      "name": "세무 경비 모드 복귀: 세무 힌트 열 표시 · 4번째 카드 '세무 증빙 참고 합계' 755,100원",
+      "ok": true,
+      "detail": "세무 증빙 참고 합계 755,100원"
+    },
+    {
+      "id": "search.merchant",
+      "name": "가맹점 검색 '스타벅스': 1행 · '표시 1 / 25건'",
+      "ok": true,
+      "detail": "{\"rows\": 1, \"pill\": \"표시 1 / 25건\", \"merchant\": \"스타벅스 코리아\"}"
+    },
+    {
+      "id": "search.category_name",
+      "name": "분류명 검색 '공과금': 공과금·세금·임대 4행",
+      "ok": true,
+      "detail": "{\"rows\": 4, \"pill\": \"표시 4 / 25건\"}"
+    },
+    {
+      "id": "search.empty",
+      "name": "검색 결과 없음: 표 숨김 · 빈 상태 안내 표시",
+      "ok": true,
+      "detail": "검색 결과가 없어요. 다른 검색어를 입력해 보세요."
+    },
+    {
+      "id": "filter.bills",
+      "name": "분류 필터 '공과금·세금·임대': 4행(모두 bills) · '표시 4 / 25건'",
+      "ok": true,
+      "detail": "{\"rows\": 4, \"pill\": \"표시 4 / 25건\", \"cats\": [\"bills\", \"bills\", \"bills\", \"bills\"]}"
+    },
+    {
+      "id": "filter.income",
+      "name": "분류 필터 '수입(지출 제외)': 급여 1행 · 수입 배지",
+      "ok": true,
+      "detail": "{\"rows\": 1, \"incomeBadges\": 2, \"merchant\": \"급여\"}"
+    },
+    {
+      "id": "filter.all",
+      "name": "분류 필터 '전체': 25행 복원",
+      "ok": true,
+      "detail": "{\"rows\": 25, \"pill\": \"25건\"}"
+    },
+    {
+      "id": "export.filename",
+      "name": "CSV 다운로드 파일명 = 분류완료_가계부_세무정리.csv",
+      "ok": true,
+      "detail": "분류완료_가계부_세무정리.csv"
+    },
+    {
+      "id": "export.bom",
+      "name": "CSV 파일이 UTF-8 BOM(EF BB BF)으로 시작 (한국 엑셀 호환)",
+      "ok": true,
+      "detail": "efbbbf"
+    },
+    {
+      "id": "export.header",
+      "name": "CSV 헤더 8열: 날짜,가맹점,금액(원),분류,세무 힌트,매칭 키워드,직접 수정,메모",
+      "ok": true,
+      "detail": "날짜,가맹점,금액(원),분류,세무 힌트,매칭 키워드,직접 수정,메모"
+    },
+    {
+      "id": "export.rows",
+      "name": "CSV 26행(헤더+25) · 스타벅스 식비·주의·매칭 키워드 · 급여 수입(지출제외) · 철물점 기타·확인 필요",
+      "ok": true,
+      "detail": "26행"
+    },
+    {
+      "id": "upload.csv_utf8",
+      "name": "UTF-8 카드 CSV(이용일자/가맹점명/이용금액/결제방법) 업로드 → 3행 · 29,800원 · 자동 매핑",
+      "ok": true,
+      "detail": "29,800원 · 총 3건 · 지출 3건 · 입금 0건 · 컬럼 자동 인식 (날짜=이용일자 · 가맹점=가맹점명 · 금액=이용금"
+    },
+    {
+      "id": "upload.csv_euckr",
+      "name": "EUC-KR(CP949) 은행 CSV 자동 디코딩: 한국전력공사 42,600원 · 급여 2,500,000원 수입 제외",
+      "ok": true,
+      "detail": "42,600원 · ['한국전력공사', '급여'] · ['2026-12-05', '2026-12-06']"
+    },
+    {
+      "id": "paste.panel_open",
+      "name": "붙여넣기 패널 열림 · aria-expanded=true",
+      "ok": true,
+      "detail": "{'hidden': False, 'expanded': 'true'}"
+    },
+    {
+      "id": "paste.tsv",
+      "name": "엑셀 복사 표(TSV, 날짜/사용처/승인금액) 붙여넣기 → 3행 · 58,400원 · 식비/통신/쇼핑 분류",
+      "ok": true,
+      "detail": "58,400원 · ['food', 'telecom', 'supplies'] · ['저녁', '구독', '생필품']"
+    },
+    {
+      "id": "mapping.fallback_open",
+      "name": "낯선 헤더(colA~colD) 업로드 → 자동 인식 실패 안내 + 매핑 패널 자동 열림(결과는 대기)",
+      "ok": true,
+      "detail": "['-1:(없음)', '0:1. colA', '1:2. colB', '2:3. colC', '3:4. colD']"
+    },
+    {
+      "id": "mapping.fallback_apply",
+      "name": "수동 매핑 적용(날짜=colA·가맹점=colB·금액=colC·메모=colD) → 2행 · 21,100원 · 식비/쇼핑 · '컬럼 직접 지정'",
+      "ok": true,
+      "detail": "21,100원 · ['food', 'supplies'] · 총 2건 · 지출 2건 · 입금 0건 · 컬럼 직접 지정 (날짜=colA · 가맹점=colB · 금액=col"
+    },
+    {
+      "id": "mapping.reopen",
+      "name": "결과 화면 '컬럼 매핑' 버튼 → 현재 매핑 값(colA/colB)으로 패널 재열림",
+      "ok": true,
+      "detail": "{'hidden': False, 'dateVal': '0', 'merchantVal': '1'}"
+    },
+    {
+      "id": "mapping.collapse",
+      "name": "매핑 패널 '접기' 토글 → 본문 숨김 · 라벨 '펼치기'",
+      "ok": true,
+      "detail": "{'bodyHidden': True, 'label': '펼치기', 'expanded': 'false'}"
+    },
+    {
+      "id": "upload.xlsx",
+      "name": "엑셀(.xlsx) 업로드 → 브라우저에서 ZIP 해제·시트 파싱 → 3행 · 73,400원 · 식비/쇼핑/교통",
+      "ok": true,
+      "detail": "73,400원 · ['스타벅스 코리아', '다이소', 'KTX 예매 (코레일)'] · ['2026-12-14', '2026-12-15', '2026-12-16']"
+    },
+    {
+      "id": "reset.clear",
+      "name": "처음부터 다시: 결과·매핑 숨김 · 상태/배열 비움 · 파일 입력 초기화 · 안내 토스트",
+      "ok": true,
+      "detail": "{\"resultHidden\": true, \"mappingHidden\": true, \"pasteHidden\": true, \"txCount\": 0, \"gridNull\": true, \"fileValue\": \"\", \"toa"
+    },
+    {
+      "id": "slots.ai_visible_in_result",
+      "name": "결과 화면 아래 AI 부수익 진단기 배너 실제 노출(폭 1120px 이내 · 높이 > 80)",
+      "ok": true,
+      "detail": "AI banner visible"
+    },
+    {
+      "id": "layout.desktop_overview",
+      "name": "데스크톱 1280px 결과 화면 가로 스크롤 0",
+      "ok": true,
+      "detail": "scrollWidth 1280 / 1280"
+    },
+    {
+      "id": "layout.mobile_landing",
+      "name": "모바일 390px 랜딩: 가로 스크롤 0 · 히어로/업로드 카드 노출",
+      "ok": true,
+      "detail": "scrollWidth 390 / 390"
+    },
+    {
+      "id": "layout.mobile_result",
+      "name": "모바일 390px 결과: 가로 스크롤 0",
+      "ok": true,
+      "detail": "scrollWidth 390 / 390 · offenders []"
+    },
+    {
+      "id": "layout.mobile_cards_table",
+      "name": "모바일 표가 카드형으로 전환(td flex/block · tr 둥근 카드 · data-label ::before)",
+      "ok": true,
+      "detail": "{\"tdDisplay\": \"flex\", \"trWidth\": 316, \"trRadius\": \"14px\", \"tdBefore\": \"\\\"날짜\\\"\", \"summaryWidth\": 168, \"minPrimaryBtn\": 44, \"tableCardWidth\": "
+    },
+    {
+      "id": "layout.mobile_widths",
+      "name": "모바일 390px: 요약·표 카드·배너 폭 390px 이내 · 주요 버튼 높이 44px 이상",
+      "ok": true,
+      "detail": "summary 168 / table 350 / banner 350 / btn 44"
+    },
+    {
+      "id": "layout.mobile_reassign",
+      "name": "모바일에서도 카테고리 재지정 → 세무 증빙 770,100원 · 쇼핑 106,500원 반영",
+      "ok": true,
+      "detail": "{\"tax\": \"770,100원\", \"supplies\": \"106,500원\"}"
+    },
+    {
+      "id": "preview.og",
+      "name": "OG 공유 이미지 previews/og.png 생성(1200x630)",
+      "ok": true,
+      "detail": "134400 bytes"
+    },
+    {
+      "id": "preview.landing.png",
+      "name": "스크린샷 previews/landing.png 저장",
+      "ok": true,
+      "detail": "222314 bytes"
+    },
+    {
+      "id": "preview.landing_full.png",
+      "name": "스크린샷 previews/landing_full.png 저장",
+      "ok": true,
+      "detail": "571873 bytes"
+    },
+    {
+      "id": "preview.result.png",
+      "name": "스크린샷 previews/result.png 저장",
+      "ok": true,
+      "detail": "130426 bytes"
+    },
+    {
+      "id": "preview.result_full.png",
+      "name": "스크린샷 previews/result_full.png 저장",
+      "ok": true,
+      "detail": "335060 bytes"
+    },
+    {
+      "id": "preview.breakdown.png",
+      "name": "스크린샷 previews/breakdown.png 저장",
+      "ok": true,
+      "detail": "43113 bytes"
+    },
+    {
+      "id": "preview.table.png",
+      "name": "스크린샷 previews/table.png 저장",
+      "ok": true,
+      "detail": "246293 bytes"
+    },
+    {
+      "id": "preview.household.png",
+      "name": "스크린샷 previews/household.png 저장",
+      "ok": true,
+      "detail": "128512 bytes"
+    },
+    {
+      "id": "preview.result_household.png",
+      "name": "스크린샷 previews/result_household.png 저장",
+      "ok": true,
+      "detail": "49340 bytes"
+    },
+    {
+      "id": "preview.slots_active.png",
+      "name": "스크린샷 previews/slots_active.png 저장",
+      "ok": true,
+      "detail": "189927 bytes"
+    },
+    {
+      "id": "preview.slots_section.png",
+      "name": "스크린샷 previews/slots_section.png 저장",
+      "ok": true,
+      "detail": "70885 bytes"
+    },
+    {
+      "id": "preview.mobile_landing.png",
+      "name": "스크린샷 previews/mobile_landing.png 저장",
+      "ok": true,
+      "detail": "365847 bytes"
+    },
+    {
+      "id": "preview.mobile_result.png",
+      "name": "스크린샷 previews/mobile_result.png 저장",
+      "ok": true,
+      "detail": "151752 bytes"
+    },
+    {
+      "id": "preview.mobile_full.png",
+      "name": "스크린샷 previews/mobile_full.png 저장",
+      "ok": true,
+      "detail": "2230015 bytes"
+    },
+    {
+      "id": "preview.full_result_page.png",
+      "name": "스크린샷 previews/full_result_page.png 저장",
+      "ok": true,
+      "detail": "919876 bytes"
+    },
+    {
+      "id": "console.errors0",
+      "name": "전체 테스트 세션 콘솔 에러 0건",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "id": "console.pageerrors0",
+      "name": "전체 테스트 세션 페이지 에러(예외) 0건",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "id": "network.external0",
+      "name": "외부 요청 0건 (100% 로컬 정적 리소스 · CDN 없음)",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "id": "network.failed0",
+      "name": "로컬 리소스 로드 실패 0건",
+      "ok": true,
+      "detail": "0"
+    }
+  ],
+  "metrics": {
+    "seo": {
+      "lang": "ko",
+      "title": "카드·통장 내역 1초 자동 분류기 | 세금·가계부 무료 정리",
+      "desc": "카드·통장 내역 CSV·엑셀 파일을 올리면 1초 만에 식비·교통·통신·쇼핑·접대·공과금으로 자동 분류! 프리랜서·사업자 세무 경비 모드와 생활 가계부 모드, UTF-8 BOM CSV 내보내기까지 100% 브라우저에서 무료로 정리하세요.",
+      "keywords": "카드 내역 분류, 통장 내역 정리, 가계부 자동 분류, 사업자 경비 분류, 프리랜서 세무 정리, 경비 증빙 정리, 카드 명세서 엑셀, CSV 자동 분류, 통장 거래내역 분류, 1초 자동 분류기, 가계부 CSV, 무료 가계부",
+      "canonical": "https://koreansumilim.github.io/spend-auto-classifier/",
+      "ogType": "website",
+      "ogTitle": "카드·통장 내역 1초 자동 분류기 | 세금·가계부 무료 정리",
+      "ogDesc": "카드·통장 CSV·엑셀 파일을 올리면 1초 만에 7개 카테고리로 자동 분류. 세무 경비 모드·생활 가계부 모드·UTF-8 BOM CSV 내보내기. 파일은 서버로 전송되지 않아요.",
+      "ogImage": "https://koreansumilim.github.io/spend-auto-classifier/previews/og.png",
+      "ogLocale": "ko_KR",
+      "ogUrl": "https://koreansumilim.github.io/spend-auto-classifier/",
+      "twCard": "summary_large_image",
+      "twTitle": "카드·통장 내역 1초 자동 분류기",
+      "viewport": "width=device-width, initial-scale=1, viewport-fit=cover",
+      "h1": "카드·통장 내역, 1초 만에 자동 분류 끝.",
+      "faqCount": 8,
+      "faqValid": true,
+      "faqQuestions": [
+        "내역 파일이 서버로 전송되나요?",
+        "어떤 파일 형식을 지원하나요?",
+        "엑셀에서 복사한 내용을 그대로 붙여넣어도 되나요?",
+        "분류 기준은 무엇인가요?",
+        "세무 경비 모드와 생활 가계부 모드는 무엇이 다른가요?",
+        "내보낸 CSV가 엑셀에서 한글이 깨지지 않나요?",
+        "입금·이체 내역도 분류되나요?",
+        "분류 결과를 세금 신고에 그대로 써도 되나요?"
+      ],
+      "appLd": true,
+      "appLdUrl": "https://koreansumilim.github.io/spend-auto-classifier/",
+      "ldCount": 2,
+      "faqDetails": 8,
+      "faqSummaryTexts": [
+        "내역 파일이 서버로 전송되나요?",
+        "어떤 파일 형식을 지원하나요?",
+        "엑셀에서 복사한 내용을 그대로 붙여넣어도 되나요?",
+        "분류 기준은 무엇인가요?",
+        "세무 경비 모드와 생활 가계부 모드는 무엇이 다른가요?",
+        "내보낸 CSV가 엑셀에서 한글이 깨지지 않나요?",
+        "입금·이체 내역도 분류되나요?",
+        "분류 결과를 세금 신고에 그대로 써도 되나요?"
+      ],
+      "bodyText": "분류기로 바로가기\n내역분류기\n자동 분류\n사용법\n분류 기준\nFAQ\n100% 브라우저 처리 · 무료\n\n카드·통장 내역 · 세금·가계부 정리\n\n카드·통장 내역,\n1초 만에 자동 분류 끝.\n\nCSV·엑셀 파일을 올리면 가맹점 이름을 읽고 식비·교통·통신·쇼핑·접대·공과금으로 알아서 나눠요. 프리랜서·사업자 세무 경비 정리부터 생활 가계부까지 한 번에.\n\n100% 브라우저 로컬 처리\n\n파일이 서버로 전송되지 않아요. 내역은 이 브라우저 안에서만 읽고 분류하며, 새로고침하면 바로 사라집니다.\n\n✓\n신한·국민·삼성·현대·토스·카카오뱅크 헤더 자동 인식\n✓\nEUC-KR(CP949) 인코딩 · 엑셀(.xlsx) · 붙여넣기 지원\n✓\nUTF-8 BOM CSV로 내보내 한국 엑셀에서 바로 열림\n내역 올리고 1초 만에 분류\n예시 내역으로 체험하기\n\n12월 카드·통장 내역\n\n자동 분류 결과\n\nLOCAL ONLY\n식비·카페\n스타벅스 코리아\n5,600원\n교통·차량\n카카오T 택시\n9,200원\n통신·구독\n넷플릭스\n13,500원\n공과금\n한국전력공사\n42,600원\n공과금·세금·임대\n42%\n식비·카페\n22%\n교통·주유·차량\n18%\n파일 업로드 0건 · 서버 전송 없음\n✓\n24건 분류 완료 · 0.8초\n\nSTEP 1 · 내역 올리기\n\n내역 올리면 1초 자동 분류\n\n파일을 끌어다 놓거나, 엑셀에서 복사해 붙여넣거나, 예시 내역으로 바로 체험해 보세요.\n\n내역 파일을 여기로 끌어다 놓거나 클릭해서 선택\n\nCSV · TSV · TXT · 엑셀(.xlsx) · EUC-KR 자동 인식 · 헤더 자동 매핑\n\n📋 엑셀에서 복사한 내용 붙여넣기\n⚡ 예시 내역으로 1초 체험\n신한카드\n국민카드\n삼성카드\n현대카드\n토스뱅크\n카카오뱅크\nCSV · TSV · XLSX\n서버 전송 없음\nN잡·사업자 다음 스텝\n가계부 정리 끝났다면, 월 50만 원 AI 부수익 루트 1분 진단\n\n카드·통장 내역을 정리하다 보니 남는 시간이 고민된다면 — 얼굴·인스타 공개 없이 집에서 시작할 수 있는 AI 부수익 유형을 6문항 1분 진단으로 확인해 보세요.\n\n무료 · 회원가입 없음 · 답변은 브라우저에만 저장\n\n1분 무료 진단 해보기\n\nHOW IT WORKS\n\n내역 준비부터 CSV 완성까지 3단계\n\n카드사·은행 홈페이지나 앱에서 내역을 CSV·엑셀로 내려받아 올리기만 하면 됩니다.\n\n01\n카드·통장 내역 내려받기\n\n신한·국민·삼성·현대카드 앱이나 토스뱅크·카카오뱅크 통장 거래내역에서 CSV 또는 엑셀로 저장하세요. 엑셀에서 표만 복사해도 됩니다.\n\n02\n올리면 1초 만에 자동 분류\n\n파일을 끌어다 놓으면 날짜·가맹점·금액 컬럼을 자동으로 찾고, 가맹점 키워드로 7개 카테고리에 나눠요. 헤더가 낯설면 직접 컬럼 지정도 가능해요.\n\n03\n틀린 것만 고치고 CSV 저장\n\n표에서 분류를 드롭다운으로 바꾸면 요약·차트·합계가 즉시 다시 계산돼요. 엑셀에서 바로 열리는 UTF-8 BOM CSV로 내려받아 가계부·세무 정리에 쓰세요.\n\nCLASSIFICATION GUIDE\n\n7개 카테고리 분류 기준\n\n가맹점·적요에 아래 키워드가 들어 있으면 자동으로 분류돼요. 세무 경비 모드에서는 공제 힌트도 함께 보여드려요.\n\n 식비·카페\n\n배달의민족 · 스타벅스 · 식당 · 편의점 · 배민 · 파리바게뜨\n\n주의 사업 관련 식대만 경비 인정 · 접대성 식사는 접대비 한도 · 3만 원 초과 시 적격증빙 필요\n\n 교통·주유·차량\n\n카카오T · 티머니 · 주유소 · GS칼텍스 · 하이패스 · KTX · 주차\n\n공제 가능 업무용 차량 유류·통행료·주차비는 증빙 갖추면 경비 가능 · 출퇴근비는 원칙 불가\n\n 통신·구독·IT\n\nSKT · KT · LGU+ · 넷플릭스 · 네이버플러스 · 클라우드 · AI툴(ChatGPT)\n\n공제 가능 사업용 휴대폰·인터넷·구독형 업무툴은 세금계산서·카드 증빙 시 경비 가능(사적 사용분 제외)\n\n 소모품·사무·쇼핑\n\n쿠팡 · 다이소 · 올리브영 · 교보문고 · 알파문구 · 이마트\n\n공제 가능 사무용품·소모품은 사업 관련성 확인 · 3만 원 초과 간이영수증은 카드·세금계산서 필요\n\n 접대·모임·경조사\n\n선물 · 화환 · 주점 · 회식 · 호프 · 축의금 · 경조사 · 노래방\n\n주의 접대비 한도(기본 1,200만 원·중소기업 등 3,600만 원) · 경조사비는 건당 20만 원까지 인정(청첩장 등 증빙)\n\n 공과금·세금·임대\n\n관리비 · 전기 · 가스 · 건강보험 · 국민연금 · 국세 · 월세 · 임대료\n\n공제 가능 사업장 임차료·공과금·사업자 부담 4대보험은 경비 가능 · 세금계산서·납부영수증 보관\n\n 기타·미분류\n\n키워드에 없는 가맹점 — 표의 드롭다운으로 바로 재지정하세요\n\n확인 필요 사업 관련성을 확인한 뒤 분류를 지정하세요\n\nFAQ\n\n자주 묻는 질문\n내역 파일이 서버로 전송되나요?\n\n아니요. CSV·엑셀 파일 읽기, 자동 분류, CSV 내보내기까지 전부 브라우저 안에서만 처리됩니다. 서버로 전송되는 데이터가 없고, 새로고침하면 내역은 바로 사라집니다.\n\n어떤 파일 형식을 지원하나요?\n엑셀에서 복사한 내용을 그대로 붙여넣어도 되나요?\n분류 기준은 무엇인가요?\n세무 경비 모드와 생활 가계부 모드는 무엇이 다른가요?\n내보낸 CSV가 엑셀에서 한글이 깨지지 않나요?\n입금·이체 내역도 분류되나요?\n분류 결과를 세금 신고에 그대로 써도 되나요?\n내역분류기\n\n카드·통장 내역 1초 자동 분류기 — 100% 브라우저 로컬 처리, 무료.\n\n참고용 안내 본 분류기는 가맹점명·적요 키워드 기반 참고용 도구로, 실제 경비 인정 여부와 세금 신고는 세무사 또는 홈택스에서 확인하세요.\n\n개인정보 업로드한 파일과 분류 결과는 서버로 전송·저장되지 않으며 브라우저 메모리에만 남습니다.\n\n© 2026 내역분류기 · 무료 웹툴",
+      "privacyText": "100% 브라우저 로컬 처리\n\n파일이 서버로 전송되지 않아요. 내역은 이 브라우저 안에서만 읽고 분류하며, 새로고침하면 바로 사라집니다.",
+      "privacyVisible": true,
+      "chips": [
+        "신한카드",
+        "국민카드",
+        "삼성카드",
+        "현대카드",
+        "토스뱅크",
+        "카카오뱅크",
+        "CSV · TSV · XLSX",
+        "서버 전송 없음"
+      ],
+      "footerText": "내역분류기\n\n카드·통장 내역 1초 자동 분류기 — 100% 브라우저 로컬 처리, 무료.\n\n참고용 안내 본 분류기는 가맹점명·적요 키워드 기반 참고용 도구로, 실제 경비 인정 여부와 세금 신고는 세무사 또는 홈택스에서 확인하세요.\n\n개인정보 업로드한 파일과 분류 결과는 서버로 전송·저장되지 않으며 브라우저 메모리에만 남습니다.\n\n© 2026 내역분류기 · 무료 웹툴",
+      "catCards": [
+        {
+          "key": "food",
+          "name": "식비·카페",
+          "text": " 식비·카페\n\n배달의민족 · 스타벅스 · 식당 · 편의점 · 배민 · 파리바게뜨\n\n주의 사업 관련 식대만 경비 인정 · 접대성 식사는 접대비 한도 · 3만 원 초과 시 적격증빙 필요"
+        },
+        {
+          "key": "transport",
+          "name": "교통·주유·차량",
+          "text": " 교통·주유·차량\n\n카카오T · 티머니 · 주유소 · GS칼텍스 · 하이패스 · KTX · 주차\n\n공제 가능 업무용 차량 유류·통행료·주차비는 증빙 갖추면 경비 가능 · 출퇴근비는 원칙 불가"
+        },
+        {
+          "key": "telecom",
+          "name": "통신·구독·IT",
+          "text": " 통신·구독·IT\n\nSKT · KT · LGU+ · 넷플릭스 · 네이버플러스 · 클라우드 · AI툴(ChatGPT)\n\n공제 가능 사업용 휴대폰·인터넷·구독형 업무툴은 세금계산서·카드 증빙 시 경비 가능(사적 사용분 제외)"
+        },
+        {
+          "key": "supplies",
+          "name": "소모품·사무·쇼핑",
+          "text": " 소모품·사무·쇼핑\n\n쿠팡 · 다이소 · 올리브영 · 교보문고 · 알파문구 · 이마트\n\n공제 가능 사무용품·소모품은 사업 관련성 확인 · 3만 원 초과 간이영수증은 카드·세금계산서 필요"
+        },
+        {
+          "key": "gathering",
+          "name": "접대·모임·경조사",
+          "text": " 접대·모임·경조사\n\n선물 · 화환 · 주점 · 회식 · 호프 · 축의금 · 경조사 · 노래방\n\n주의 접대비 한도(기본 1,200만 원·중소기업 등 3,600만 원) · 경조사비는 건당 20만 원까지 인정(청첩장 등 증빙)"
+        },
+        {
+          "key": "bills",
+          "name": "공과금·세금·임대",
+          "text": " 공과금·세금·임대\n\n관리비 · 전기 · 가스 · 건강보험 · 국민연금 · 국세 · 월세 · 임대료\n\n공제 가능 사업장 임차료·공과금·사업자 부담 4대보험은 경비 가능 · 세금계산서·납부영수증 보관"
+        },
+        {
+          "key": "etc",
+          "name": "기타·미분류",
+          "text": " 기타·미분류\n\n키워드에 없는 가맹점 — 표의 드롭다운으로 바로 재지정하세요\n\n확인 필요 사업 관련성을 확인한 뒤 분류를 지정하세요"
+        }
+      ],
+      "headerPill": "100% 브라우저 처리 · 무료",
+      "slots": {
+        "aiHidden": false,
+        "aiState": "active",
+        "aiBadge": "N잡·사업자 다음 스텝",
+        "aiTitle": "가계부 정리 끝났다면, 월 50만 원 AI 부수익 루트 1분 진단",
+        "aiDesc": "카드·통장 내역을 정리하다 보니 남는 시간이 고민된다면 — 얼굴·인스타 공개 없이 집에서 시작할 수 있는 AI 부수익 유형을 6문항 1분 진단으로 확인해 보세요.",
+        "aiNote": "무료 · 회원가입 없음 · 답변은 브라우저에만 저장",
+        "aiCta": "1분 무료 진단 해보기",
+        "aiHref": "https://koreansumilim.github.io/ai-income-finder/",
+        "aiTarget": "_blank",
+        "aiRel": "noopener",
+        "cpHidden": true,
+        "cpState": "off",
+        "cpHtml": "",
+        "adHidden": true,
+        "adReady": "true",
+        "adSlotName": "spend-auto-classifier-below-results",
+        "adHtml": ""
+      },
+      "initial": {
+        "resultHidden": true,
+        "mappingHidden": true,
+        "pasteHidden": true,
+        "taxChecked": true,
+        "activeElementCount": 0,
+        "fileInputAccept": ".csv,.tsv,.txt,.xlsx,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "dropzoneRole": "button",
+        "dropzoneTab": "0",
+        "ids": []
+      }
+    },
+    "sample_agg": {
+      "headerIdx": 0,
+      "auto": true,
+      "mapping": {
+        "date": 0,
+        "merchant": 1,
+        "amount": 2,
+        "deposit": 3,
+        "memo": null
+      },
+      "hits": {
+        "date": "거래일시",
+        "merchant": "적요",
+        "amount": "출금",
+        "deposit": "입금",
+        "memo": ""
+      },
+      "total": 995000,
+      "count": 24,
+      "incomeCount": 1,
+      "incomeTotal": 3200000,
+      "top": [
+        "bills",
+        419000,
+        42.1
+      ],
+      "deductible": 755100,
+      "byCat": {
+        "food": [
+          40900,
+          4
+        ],
+        "transport": [
+          142200,
+          4
+        ],
+        "telecom": [
+          102400,
+          4
+        ],
+        "supplies": [
+          91500,
+          5
+        ],
+        "gathering": [
+          184000,
+          2
+        ],
+        "bills": [
+          419000,
+          4
+        ],
+        "etc": [
+          15000,
+          1
+        ]
+      },
+      "csvHead": "날짜,가맹점,금액(원),분류,세무 힌트,매칭 키워드,직접 수정,메모",
+      "csvLineCount": 26,
+      "csvIncomeLine": "2026-12-08,급여,3200000,수입(지출제외),-,,N,"
+    },
+    "sample_ui": {
+      "fileName": "예시 내역 (카카오뱅크·카드 혼합 25건)",
+      "meta": "총 25건 · 지출 24건 · 입금 1건 · 컬럼 자동 인식 (날짜=거래일시 · 가맹점=적요 · 금액=출금 · 입금=입금)",
+      "total": "995,000원",
+      "count": "24건",
+      "top": "공과금·세금·임대",
+      "tax": "755,100원",
+      "donutTotal": "995,000원",
+      "donutSegments": [
+        "bills",
+        "gathering",
+        "transport",
+        "telecom",
+        "supplies",
+        "food",
+        "etc"
+      ],
+      "tableCount": "25건",
+      "footNote": "입금 1건 · 합계 3,200,000원은 지출 합계와 카테고리 비중에서 제외됩니다. 분류 결과는 키워드 기반 참고용입니다. 셀렉트에서 분류를 바꾸면 합계·차트·CSV에 바로 반영됩니다."
+    },
+    "household": {
+      "resultClass": "result mode-household",
+      "note": "생활 가계부 모드 — 세무 힌트는 숨기고 총지출·카테고리 비중·최대 지출 1건 중심으로 간결하게 보여드려요.",
+      "checked": true,
+      "taxLabel": "최대 지출 1건",
+      "tax": "210,000원",
+      "taxSub": "아파트 관리비 · 공과금·세금·임대",
+      "cardMode": "household",
+      "thDisplay": "none",
+      "tdDisplay": "none",
+      "taxCellVisible": false,
+      "cellsPerRow": 6,
+      "visibleCells": 5
+    },
+    "upload_csv": {
+      "fileName": "신한카드_12월.csv",
+      "meta": "총 3건 · 지출 3건 · 입금 0건 · 컬럼 자동 인식 (날짜=이용일자 · 가맹점=가맹점명 · 금액=이용금액)",
+      "total": "29,800원",
+      "count": "3건",
+      "rows": 3,
+      "mappingHidden": true,
+      "cats": [
+        "food",
+        "transport",
+        "etc"
+      ],
+      "merchants": [
+        "스타벅스 코리아",
+        "카카오T 택시",
+        "동네 철물점"
+      ]
+    },
+    "upload_euckr": {
+      "fileName": "카카오뱅크_거래내역.csv",
+      "total": "42,600원",
+      "count": "1건",
+      "countSub": "입금 1건 별도 (2,500,000원)",
+      "merchants": [
+        "한국전력공사",
+        "급여"
+      ],
+      "cats": [
+        "bills",
+        "income"
+      ],
+      "dates": [
+        "2026-12-05",
+        "2026-12-06"
+      ],
+      "foot": "입금 1건 · 합계 2,500,000원은 지출 합계와 카테고리 비중에서 제외됩니다. 분류 결과는 키워드 기반 참고용입니다. 셀렉트에서 분류를 바꾸면 합계·차트·CSV에 바로 반영됩니다."
+    },
+    "mobile": {
+      "tdDisplay": "flex",
+      "trWidth": 316,
+      "trRadius": "14px",
+      "tdBefore": "\"날짜\"",
+      "summaryWidth": 168,
+      "minPrimaryBtn": 44,
+      "tableCardWidth": 350,
+      "bannerWidth": 350,
+      "bannerHref": "https://koreansumilim.github.io/ai-income-finder/"
+    },
+    "console_errors": [],
+    "page_errors": [],
+    "external_requests": [],
+    "failed_requests": []
+  }
+}
