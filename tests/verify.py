@@ -47,8 +47,12 @@ DEPLOY_URL = "https://koreansumilim.github.io/spend-auto-classifier/"
 EXPORT_FILENAME = "분류완료_가계부_세무정리.csv"
 AI_FINDER_URL = "https://koreansumilim.github.io/ai-income-finder/"
 OFFICIAL_COUPANG_DISCLOSURE = "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다."
-COUPANG_URL = "https://link.coupang.com/a/jDi9f0X2Ci"
-COUPANG_TITLE = "한 권으로 끝내는 개인사업자 절세 공부 (2025 개정판)"
+# 하단 쿠팡 배너 (무라 A4 서류 보관 아코디언 파일)
+COUPANG_URL = "https://link.coupang.com/a/jDjbrUC93A"
+COUPANG_TITLE = "정리한 카드·통장 내역, 종이 서류로 보관한다면"
+# 중간 쿠팡 추천 카드 (기존 절세 공부 · 결과 요약·차트 아래, 표 위)
+MID_COUPANG_URL = "https://link.coupang.com/a/jDi9f0X2Ci"
+MID_COUPANG_TITLE = "한 권으로 끝내는 개인사업자 절세 공부 (2025 개정판)"
 CSV_HEADER = "날짜,출처,가맹점,금액(원),분류,세무 힌트,매칭 키워드,직접 수정,메모"
 
 BUNDLED_LIBS = "/workspace/.local/chromium-deps/root/usr/lib/x86_64-linux-gnu"
@@ -359,9 +363,11 @@ def run_live(browser):
         with urllib.request.urlopen(req2, timeout=20) as r2:
             cfg = r2.read().decode("utf-8", "ignore")
         check("live.config",
-              "라이브 config.js: siteUrl·aiFinderBanner 활성·coupangActive:true·1팀 전달 상품/링크/대가성 문구",
+              "라이브 config.js: siteUrl·aiFinderBanner 활성·coupangActive:true·중간/하단 상품·링크·대가성 문구",
               "spend-auto-classifier/" in cfg and "ai-income-finder" in cfg
-              and "coupangActive: true" in cfg and COUPANG_TITLE in cfg and COUPANG_URL in cfg
+              and "coupangActive: true" in cfg
+              and MID_COUPANG_TITLE in cfg and MID_COUPANG_URL in cfg
+              and COUPANG_TITLE in cfg and COUPANG_URL in cfg
               and OFFICIAL_COUPANG_DISCLOSURE in cfg and "2027 가계부" not in cfg,
               "config.js 200")
 
@@ -396,6 +402,14 @@ def run_live(browser):
             cpRel: document.getElementById('coupang-cta') ? document.getElementById('coupang-cta').getAttribute('rel') : '',
             cpCta: document.getElementById('coupang-cta') ? document.getElementById('coupang-cta').textContent.trim() : '',
             cpDisclosure: document.getElementById('coupang-disclosure') ? document.getElementById('coupang-disclosure').textContent : '',
+            cm: document.querySelector('#coupang-mid-slot').getAttribute('data-slot-state'),
+            cmTitle: document.querySelector('.promo-coupang-mid .promo-title') ? document.querySelector('.promo-coupang-mid .promo-title').textContent.trim() : '',
+            cmBadge: document.querySelector('.promo-coupang-mid .promo-badge') ? document.querySelector('.promo-coupang-mid .promo-badge').textContent.trim() : '',
+            cmHref: document.getElementById('coupang-mid-cta') ? document.getElementById('coupang-mid-cta').getAttribute('href') : '',
+            cmTarget: document.getElementById('coupang-mid-cta') ? document.getElementById('coupang-mid-cta').getAttribute('target') : '',
+            cmRel: document.getElementById('coupang-mid-cta') ? document.getElementById('coupang-mid-cta').getAttribute('rel') : '',
+            cmCta: document.getElementById('coupang-mid-cta') ? document.getElementById('coupang-mid-cta').textContent.trim() : '',
+            cmDisclosure: document.getElementById('coupang-mid-disclosure') ? document.getElementById('coupang-mid-disclosure').textContent : '',
         })""")
         metrics["live_desktop"] = vals
         check("live.sample", "라이브 샘플 분류: 995,000원·24건·공과금·세무 증빙 755,100원·25행·출처 '예시 내역'",
@@ -404,15 +418,22 @@ def run_live(browser):
               and len(vals["sources"]) == 25 and all(x == "예시 내역" for x in vals["sources"])
               and len(vals["chips"]) == 1 and "예시 내역" in vals["chips"][0],
               json.dumps({k: vals[k] for k in ("total", "count", "top", "tax", "rows")}, ensure_ascii=False))
-        check("live.slots", "라이브 슬롯: AI 진단기 active · 쿠팡 active · 외부요청 없음",
-              vals["ai"] == "active" and vals["aiHref"] == AI_FINDER_URL and vals["cp"] == "active",
-              f"ai={vals['ai']} cp={vals['cp']}")
+        check("live.slots", "라이브 슬롯: AI 진단기 active · 쿠팡(중간·하단) active",
+              vals["ai"] == "active" and vals["aiHref"] == AI_FINDER_URL and vals["cp"] == "active" and vals["cm"] == "active",
+              f"ai={vals['ai']} cp={vals['cp']} cm={vals['cm']}")
         check("live.coupang_banner",
-              "라이브 쿠팡 배너: 실제 상품명·단축 링크(_blank/noopener sponsored)·공식 대가성 문구",
+              "라이브 쿠팡 배너(하단): 실제 상품명·단축 링크(_blank/noopener sponsored)·공식 대가성 문구",
               vals["cpTitle"] == COUPANG_TITLE and vals["cpHref"] == COUPANG_URL
               and vals["cpTarget"] == "_blank" and "noopener" in vals["cpRel"] and "sponsored" in vals["cpRel"]
               and vals["cpCta"] == "쿠팡에서 보기" and vals["cpDisclosure"] == OFFICIAL_COUPANG_DISCLOSURE,
               f"{vals['cpTitle']} · {vals['cpHref']}")
+        check("live.coupang_mid_banner",
+              "라이브 쿠팡 중간 추천 카드: 실제 상품명·단축 링크(_blank/noopener sponsored)·쿠팡 파트너스 배지·공식 대가성 문구",
+              vals["cmTitle"] == MID_COUPANG_TITLE and vals["cmHref"] == MID_COUPANG_URL
+              and "쿠팡 파트너스" in vals["cmBadge"]
+              and vals["cmTarget"] == "_blank" and "noopener" in vals["cmRel"] and "sponsored" in vals["cmRel"]
+              and vals["cmCta"] == "쿠팡에서 보기" and vals["cmDisclosure"] == OFFICIAL_COUPANG_DISCLOSURE,
+              f"{vals['cmTitle']} · {vals['cmHref']}")
         page.evaluate("() => document.querySelector('#result').scrollIntoView({block:'start'})")
         page.wait_for_timeout(200)
         page.screenshot(path=os.path.join(PREVIEWS, "live_desktop_result.png"))
@@ -601,6 +622,26 @@ def run_live(browser):
         page.locator("#slots").scroll_into_view_if_needed()
         page.wait_for_timeout(150)
         page.screenshot(path=os.path.join(PREVIEWS, "live_desktop_slots.png"))
+        # 중간 쿠팡 추천 카드 라이브 스크린샷
+        page.evaluate("() => document.getElementById('coupang-mid-slot').scrollIntoView({block: 'center'})")
+        page.wait_for_timeout(250)
+        hide_toast(page)
+        mid_shot = os.path.join(PREVIEWS, "live_coupang_mid_card.png")
+        page.screenshot(path=mid_shot)
+        mid_size = os.path.getsize(mid_shot) if os.path.exists(mid_shot) else 0
+        check("live.coupang_mid_screenshot",
+              "라이브 중간 쿠팡 카드·대가성 문구·CTA가 한 화면에 보이는 PNG 저장",
+              os.path.exists(mid_shot) and mid_size > 5000
+              and page.evaluate("""() => {
+                  const b = document.getElementById('coupang-mid-card');
+                  const d = document.getElementById('coupang-mid-disclosure');
+                  const c = document.getElementById('coupang-mid-cta');
+                  if (!b || !d || !c) return false;
+                  const br = b.getBoundingClientRect(), dr = d.getBoundingClientRect(), cr = c.getBoundingClientRect();
+                  const inView = (r) => r.top >= 0 && r.bottom <= window.innerHeight && r.left >= 0 && r.right <= window.innerWidth;
+                  return inView(br) && inView(dr) && inView(cr) && d.textContent === %s;
+              }""" % json.dumps(OFFICIAL_COUPANG_DISCLOSURE)),
+              f"previews/live_coupang_mid_card.png · {mid_size} bytes")
 
         # 모바일 라이브
         mctx = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True)
@@ -717,10 +758,21 @@ def main():
               and "ctaLabel: '1분 무료 진단 해보기'" in ai_block and "rel: 'noopener'" in ai_block
               and "sponsored" not in ai_block,
               "aiFinderBanner → ai-income-finder")
+        cm_m = re.search(r"coupangMidBanner:\s*\{([\s\S]*?)\n\s*\}", config_js)
+        cm_block = cm_m.group(1) if cm_m else ""
+        check("config.coupang_mid_active",
+              "config.js coupangActive:true + coupangMidBanner 실제 상품명·단축 링크·공식 대가성 문구",
+              re.search(r"coupangActive:\s*true", config_js) is not None
+              and bool(cm_block) and "enabled: true" in cm_block
+              and ("title: '" + MID_COUPANG_TITLE + "'") in cm_block
+              and ("url: '" + MID_COUPANG_URL + "'") in cm_block
+              and ("disclosure: '" + OFFICIAL_COUPANG_DISCLOSURE + "'") in cm_block
+              and "2027 가계부" not in config_js,
+              "coupangMidBanner → " + MID_COUPANG_URL)
         cp_m = re.search(r"coupangBanner:\s*\{([\s\S]*?)\n\s*\}", config_js)
         cp_block = cp_m.group(1) if cp_m else ""
         check("config.coupang_active",
-              "config.js coupangActive:true + 1팀 전달 실제 상품명·단축 링크·공식 대가성 문구",
+              "config.js coupangActive:true + coupangBanner 실제 상품명·단축 링크·공식 대가성 문구",
               re.search(r"coupangActive:\s*true", config_js) is not None
               and bool(cp_block) and "enabled: true" in cp_block
               and ("title: '" + COUPANG_TITLE + "'") in cp_block
@@ -831,6 +883,15 @@ def main():
                                 cpTarget: document.getElementById('coupang-cta') ? document.getElementById('coupang-cta').getAttribute('target') : '',
                                 cpRel: document.getElementById('coupang-cta') ? document.getElementById('coupang-cta').getAttribute('rel') : '',
                                 cpDisclosure: document.getElementById('coupang-disclosure') ? document.getElementById('coupang-disclosure').textContent : '',
+                                cmHidden: document.getElementById('coupang-mid-slot').hidden, cmState: document.getElementById('coupang-mid-slot').getAttribute('data-slot-state'),
+                                cmTitle: q('.promo-coupang-mid .promo-title') ? q('.promo-coupang-mid .promo-title').textContent.trim() : '',
+                                cmDesc: q('.promo-coupang-mid .promo-desc') ? q('.promo-coupang-mid .promo-desc').textContent.trim() : '',
+                                cmBadge: q('.promo-coupang-mid .promo-badge') ? q('.promo-coupang-mid .promo-badge').textContent.trim() : '',
+                                cmCta: document.getElementById('coupang-mid-cta') ? document.getElementById('coupang-mid-cta').textContent.trim() : '',
+                                cmHref: document.getElementById('coupang-mid-cta') ? document.getElementById('coupang-mid-cta').getAttribute('href') : '',
+                                cmTarget: document.getElementById('coupang-mid-cta') ? document.getElementById('coupang-mid-cta').getAttribute('target') : '',
+                                cmRel: document.getElementById('coupang-mid-cta') ? document.getElementById('coupang-mid-cta').getAttribute('rel') : '',
+                                cmDisclosure: document.getElementById('coupang-mid-disclosure') ? document.getElementById('coupang-mid-disclosure').textContent : '',
                                 adHidden: ad.hidden, adReady: ad.getAttribute('data-ad-ready'), adSlotName: ad.getAttribute('data-ad-slot'), adHtml: ad.innerHTML
                             };
                         })(),
@@ -847,7 +908,7 @@ def main():
                             fileBarHidden: q('#file-bar').hidden,
                             addFileBtnText: q('#add-file-btn') ? q('#add-file-btn').innerText.replace(/\\s+/g, ' ').trim() : '',
                             tableHeaders: Array.from(document.querySelectorAll('#ledger-table thead th')).map(th => th.textContent.trim()),
-                            ids: ['dropzone','file-input','paste-toggle','paste-panel','paste-area','paste-run','sample-btn','mapping-panel','map-date','map-merchant','map-amount','map-deposit','map-memo','mapping-apply','result','summary-grid','sum-total','sum-count','sum-topcat','sum-tax','donut','bar-list','tx-body','search-input','filter-category','export-btn','reset-btn','file-bar','loaded-files','file-count','add-file-btn','ai-finder-slot','coupang-banner-slot','ad-container'].filter(id => !document.getElementById(id))
+                            ids: ['dropzone','file-input','paste-toggle','paste-panel','paste-area','paste-run','sample-btn','mapping-panel','map-date','map-merchant','map-amount','map-deposit','map-memo','mapping-apply','result','summary-grid','sum-total','sum-count','sum-topcat','sum-tax','donut','bar-list','tx-body','search-input','filter-category','export-btn','reset-btn','file-bar','loaded-files','file-count','add-file-btn','ai-finder-slot','coupang-banner-slot','coupang-mid-slot','ad-container'].filter(id => !document.getElementById(id))
                         }
                     };
                 }"""
@@ -930,6 +991,17 @@ def main():
                   and seo["slots"]["cpCta"] == "쿠팡에서 보기"
                   and seo["slots"]["cpDisclosure"] == OFFICIAL_COUPANG_DISCLOSURE,
                   f"{seo['slots']['cpTitle']} · {seo['slots']['cpHref']}")
+            check("slots.coupang_mid_active", "중간 쿠팡 추천 카드 활성: 실제 상품명·단축 링크(_blank/sponsored)·공식 대가성 문구·쿠팡 파트너스 배지",
+                  seo["slots"]["cmHidden"] is False and seo["slots"]["cmState"] == "active"
+                  and seo["slots"]["cmTitle"] == MID_COUPANG_TITLE
+                  and len(seo["slots"]["cmDesc"]) > 20
+                  and "쿠팡 파트너스" in seo["slots"]["cmBadge"]
+                  and seo["slots"]["cmHref"] == MID_COUPANG_URL
+                  and seo["slots"]["cmTarget"] == "_blank"
+                  and "noopener" in seo["slots"]["cmRel"] and "sponsored" in seo["slots"]["cmRel"]
+                  and seo["slots"]["cmCta"] == "쿠팡에서 보기"
+                  and seo["slots"]["cmDisclosure"] == OFFICIAL_COUPANG_DISCLOSURE,
+                  f"{seo['slots']['cmTitle']} · {seo['slots']['cmHref']}")
             check("slots.adsense_container", "AdSense 준비 컨테이너 존재 · 숨김 · data-ad-ready/slot 속성 · 외부 스크립트 없음",
                   seo["slots"]["adHidden"] is True and seo["slots"]["adReady"] == "true"
                   and seo["slots"]["adSlotName"] == "spend-auto-classifier-below-results" and seo["slots"]["adHtml"] == ""
@@ -1892,6 +1964,30 @@ def main():
             check("slots.ai_visible_in_result", "결과 화면 아래 AI 부수익 진단기 배너 실제 노출(폭 1120px 이내 · 높이 > 80)",
                   page.evaluate("""() => { const r = document.querySelector('.promo-ai').getBoundingClientRect(); return r.width <= 1120 && r.height > 80 && document.getElementById('ai-finder-cta').offsetParent !== null; }"""),
                   "AI banner visible")
+            mid_geo = page.evaluate("""() => {
+                const m = document.getElementById('coupang-mid-card');
+                const b = document.querySelector('.breakdown-card');
+                const t = document.querySelector('.table-card');
+                const res = document.getElementById('result');
+                if (!m || !b || !t || !res) return null;
+                const mr = m.getBoundingClientRect(), br = b.getBoundingClientRect(), tr = t.getBoundingClientRect(), rr = res.getBoundingClientRect();
+                const inResult = !!(res.compareDocumentPosition(m) & Node.DOCUMENT_POSITION_CONTAINED_BY) || res.contains(m);
+                const vis = m.offsetParent !== null && mr.height > 0;
+                return {vis, inResult, midTop: Math.round(mr.top + window.scrollY), midBottom: Math.round(mr.bottom + window.scrollY), midW: Math.round(mr.width),
+                        breakdownBottom: Math.round(br.bottom + window.scrollY), tableTop: Math.round(tr.top + window.scrollY), tableW: Math.round(tr.width), resW: Math.round(rr.width),
+                        hit: (() => { const el = document.elementFromPoint(Math.min(window.innerWidth - 2, mr.left + mr.width / 2), mr.top + mr.height / 2); return el ? (el.closest('#coupang-mid-card') ? 'mid' : el.tagName + '.' + el.className) : null; })()};
+            }""")
+            check("slots.coupang_mid_position", "중간 쿠팡 카드가 결과 요약·차트 바로 아래·거래 표 위(#result 안)에 실제 노출",
+                  bool(mid_geo) and mid_geo["vis"] and mid_geo["inResult"]
+                  and mid_geo["midTop"] >= mid_geo["breakdownBottom"] - 1
+                  and mid_geo["midBottom"] <= mid_geo["tableTop"] + 1
+                  and mid_geo["midTop"] - mid_geo["breakdownBottom"] <= 40
+                  and abs(mid_geo["midW"] - mid_geo["tableW"]) <= 2,
+                  json.dumps(mid_geo, ensure_ascii=False))
+            page.locator("#coupang-mid-slot").screenshot(path=os.path.join(PREVIEWS, "coupang_mid_card.png"))
+            page.evaluate("() => document.getElementById('coupang-mid-slot').scrollIntoView({block: 'center'})")
+            page.wait_for_timeout(150)
+            page.screenshot(path=os.path.join(PREVIEWS, "coupang_mid_context.png"))
 
             # 데스크톱 오버플로
             ov_d = overflow_info(page)
@@ -1948,7 +2044,10 @@ def main():
                         minPrimaryBtn: Math.min(...visibleBtns),
                         tableCardWidth: Math.round(q('.table-card').getBoundingClientRect().width),
                         bannerWidth: q('.promo-ai') ? Math.round(q('.promo-ai').getBoundingClientRect().width) : 0,
-                        bannerHref: q('#ai-finder-cta') ? q('#ai-finder-cta').getAttribute('href') : ''
+                        bannerHref: q('#ai-finder-cta') ? q('#ai-finder-cta').getAttribute('href') : '',
+                        midWidth: q('.promo-coupang-mid') ? Math.round(q('.promo-coupang-mid').getBoundingClientRect().width) : 0,
+                        midHref: q('#coupang-mid-cta') ? q('#coupang-mid-cta').getAttribute('href') : '',
+                        midVisible: !!(q('.promo-coupang-mid') && q('.promo-coupang-mid').offsetParent !== null)
                     };
                 }"""
             )
@@ -1956,10 +2055,11 @@ def main():
             check("layout.mobile_cards_table", "모바일 표가 카드형으로 전환(td flex/block · tr 둥근 카드 · data-label ::before)",
                   mob["tdDisplay"] in ("block", "flex") and mob["trRadius"] != "0px" and '날짜' in mob["tdBefore"] and mob["trWidth"] <= 390,
                   json.dumps(mob, ensure_ascii=False)[:140])
-            check("layout.mobile_widths", "모바일 390px: 요약·표 카드·배너 폭 390px 이내 · 주요 버튼 높이 44px 이상",
+            check("layout.mobile_widths", "모바일 390px: 요약·표 카드·배너·중간 쿠팡 카드 폭 390px 이내 · 주요 버튼 높이 44px 이상",
                   mob["summaryWidth"] <= 390 and mob["tableCardWidth"] <= 390 and mob["bannerWidth"] <= 390
-                  and mob["minPrimaryBtn"] >= 44 and mob["bannerHref"] == AI_FINDER_URL,
-                  f"summary {mob['summaryWidth']} / table {mob['tableCardWidth']} / banner {mob['bannerWidth']} / btn {mob['minPrimaryBtn']}")
+                  and mob["minPrimaryBtn"] >= 44 and mob["bannerHref"] == AI_FINDER_URL
+                  and mob["midVisible"] and mob["midWidth"] <= 390 and mob["midHref"] == MID_COUPANG_URL,
+                  f"summary {mob['summaryWidth']} / table {mob['tableCardWidth']} / banner {mob['bannerWidth']} / mid {mob['midWidth']} / btn {mob['minPrimaryBtn']}")
             # 모바일 카테고리 재지정 동작
             pm.select_option('tr[data-tx="tx-23"] .cat-select', "supplies")
             pm.wait_for_timeout(150)

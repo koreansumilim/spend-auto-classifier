@@ -748,6 +748,35 @@
       }
     }
 
+    /* 쿠팡 파트너스 중간 추천 카드 — 결과 요약·차트 바로 아래(표 위), coupangActive로 함께 제어 */
+    var cm = CONFIG.coupangMidBanner || {};
+    var cmSlot = document.getElementById('coupang-mid-slot');
+    if (cmSlot) {
+      var cmUrl = String(cm.url || '');
+      var coupangMidOn = CONFIG.coupangActive === true && cm.enabled !== false && /^https?:\/\//.test(cmUrl);
+      if (coupangMidOn) {
+        cmSlot.hidden = false;
+        cmSlot.setAttribute('data-slot-state', 'active');
+        cmSlot.innerHTML =
+          '<aside class="promo-card promo-mid promo-coupang-mid" id="coupang-mid-card" aria-label="' + escapeHtml(cm.title || '쿠팡 파트너스 추천') + '">' +
+            '<div class="promo-body">' +
+              '<span class="promo-badge promo-badge-coupang">' + escapeHtml(cm.badge || '쿠팡 파트너스') + '</span>' +
+              '<h3 class="promo-title">' + escapeHtml(cm.title || '') + '</h3>' +
+              '<p class="promo-desc">' + escapeHtml(cm.description || '') + '</p>' +
+              '<p class="promo-disclosure" id="coupang-mid-disclosure">' + escapeHtml(cm.disclosure || '') + '</p>' +
+            '</div>' +
+            '<div class="promo-action">' +
+              '<a class="btn btn-primary" id="coupang-mid-cta" href="' + escapeHtml(cmUrl) + '" target="_blank" rel="noopener sponsored">' +
+                escapeHtml(cm.ctaLabel || '쿠팡에서 보기') + '</a>' +
+            '</div>' +
+          '</aside>';
+      } else {
+        cmSlot.hidden = true;
+        cmSlot.setAttribute('data-slot-state', 'off');
+        cmSlot.innerHTML = '';
+      }
+    }
+
     /* AdSense 준비 컨테이너 — adsense.enabled 일 때만 외부 스크립트 로드 */
     var ad = CONFIG.adsense || {};
     var adContainer = document.getElementById('ad-container');

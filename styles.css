@@ -1059,6 +1059,35 @@ button, input, select, textarea { font-family: inherit; }
 }
 .promo-badge-coupang { background: #D98E4A; }
 
+/* ---------- 중간 쿠팡 추천 카드 (결과 요약·차트 아래 · 표 위 · 은은한 앰버) ---------- */
+.coupang-mid-slot { margin-top: 16px; }
+.coupang-mid-slot[hidden] { display: none; }
+.promo-mid {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+  padding: 16px 20px;
+  border-radius: 16px;
+  border: 1px solid #EFCFB2;
+  background: linear-gradient(120deg, #FFFBF6 0%, #FFF6EC 100%);
+  box-shadow: none;
+}
+.promo-mid .promo-badge { padding: 2px 9px; font-size: 11px; }
+.promo-mid .promo-title { margin: 6px 0 3px; font-size: 16px; line-height: 1.4; }
+.promo-mid .promo-desc { font-size: 13px; line-height: 1.55; }
+.promo-mid .promo-disclosure { margin-top: 6px; font-size: 11px; line-height: 1.45; }
+.promo-mid .promo-action { display: flex; }
+.promo-mid .promo-action .btn {
+  padding: 9px 15px;
+  font-size: 13px;
+  border-radius: 11px;
+  background: #FFFFFF;
+  color: #A45A20;
+  border: 1px solid #EFCFB2;
+  box-shadow: none;
+}
+.promo-mid .promo-action .btn:hover { background: #FBF0E5; }
+
 /* ------------------------------ HOW / CATEGORIES / FAQ ------------------------------ */
 .how, .categories, .faq { padding: 46px 0 8px; }
 .step-grid {

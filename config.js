@@ -10,9 +10,11 @@
       - enabled: true + url 입력 시 결과 표 아래에 연결 배너가 표시됩니다.
       - 링크는 새 창(target="_blank", rel="noopener")으로 열립니다.
 
-   3) 쿠팡 파트너스 슬롯 — coupangActive + coupangBanner
+   3) 쿠팡 파트너스 슬롯 — coupangActive + coupangMidBanner(중간) + coupangBanner(하단)
       - 1팀(@limsumi58)이 전달한 쿠팡 파트너스 단축 링크로 활성(coupangActive: true) 상태입니다.
-      - 결과 표 아래에 배너가 표시되며, 공식 대가성 문구(disclosure)가 항상 함께 렌더링됩니다.
+      - coupangMidBanner — 결과 요약·차트 바로 아래(표 위)에 노출되는 은은한 추천 카드.
+      - coupangBanner — 결과 표 아래(페이지 하단 슬롯)에 노출되는 배너.
+      - 공식 대가성 문구(disclosure)가 항상 함께 렌더링됩니다.
       - 링크는 새 창(target="_blank", rel="noopener sponsored")으로 열립니다.
       - coupangActive 가 false 거나 url 이 http(s) 주소가 아니면 배너를
         표시하지 않고 슬롯은 숨김 상태(data-slot-state="off")로 남습니다.
@@ -48,9 +50,11 @@ window.SPEND_CLASSIFIER_CONFIG = {
     rel: 'noopener'
   },
 
-  /* 쿠팡 파트너스 슬롯 — 1팀(@limsumi58) 전달 링크로 활성 */
+  /* 쿠팡 파트너스 슬롯 — 1팀(@limsumi58) 전달 링크로 활성 (중간·하단 공통 스위치) */
   coupangActive: true,
-  coupangBanner: {
+
+  /* 쿠팡 파트너스 중간 추천 카드 — 결과 요약·차트 바로 아래(표 위), coupangActive로 함께 제어 */
+  coupangMidBanner: {
     enabled: true,
     badge: '쿠팡 파트너스 · 세무·절세 추천',
     title: '한 권으로 끝내는 개인사업자 절세 공부 (2025 개정판)',
@@ -58,6 +62,18 @@ window.SPEND_CLASSIFIER_CONFIG = {
     imageUrl: '',
     ctaLabel: '쿠팡에서 보기',
     url: 'https://link.coupang.com/a/jDi9f0X2Ci',
+    disclosure: '이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.'
+  },
+
+  /* 쿠팡 파트너스 하단 배너 — 결과 표 아래 슬롯, coupangActive로 함께 제어 */
+  coupangBanner: {
+    enabled: true,
+    badge: '쿠팡 파트너스',
+    title: '정리한 카드·통장 내역, 종이 서류로 보관한다면',
+    description: '무라 A4 서류 보관 아코디언 13분류 지퍼형 파일 + 라벨지 — 증빙·서류를 한 번에 분류 보관',
+    imageUrl: '',
+    ctaLabel: '쿠팡에서 보기',
+    url: 'https://link.coupang.com/a/jDjbrUC93A',
     disclosure: '이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.'
   },
 
