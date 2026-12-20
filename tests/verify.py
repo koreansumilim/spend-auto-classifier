@@ -47,6 +47,9 @@ DEPLOY_URL = "https://koreansumilim.github.io/spend-auto-classifier/"
 EXPORT_FILENAME = "분류완료_가계부_세무정리.csv"
 AI_FINDER_URL = "https://koreansumilim.github.io/ai-income-finder/"
 OFFICIAL_COUPANG_DISCLOSURE = "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다."
+COUPANG_URL = "https://link.coupang.com/a/jDi9f0X2Ci"
+COUPANG_TITLE = "한 권으로 끝내는 개인사업자 절세 공부 (2025 개정판)"
+CSV_HEADER = "날짜,출처,가맹점,금액(원),분류,세무 힌트,매칭 키워드,직접 수정,메모"
 
 BUNDLED_LIBS = "/workspace/.local/chromium-deps/root/usr/lib/x86_64-linux-gnu"
 if os.path.isdir(BUNDLED_LIBS):
@@ -349,12 +352,18 @@ def run_live(browser):
         with urllib.request.urlopen(req, timeout=20) as r:
             status = r.status
             body = r.read().decode("utf-8", "ignore")
-        check("live.http200", "라이브 URL HTTP 200 · index.html 서빙", status == 200 and "카드·통장 내역" in body, f"HTTP {status}")
+        check("live.http200", "라이브 URL HTTP 200 · index.html 서빙(다중 파일 합산·출처·쿠팡 배너 반영)",
+              status == 200 and "카드·통장 내역" in body and "다른 카드사·통장 파일 추가" in body
+              and "여러 카드사·통장" in body and "<th scope=\"col\">출처</th>" in body, f"HTTP {status}")
         req2 = urllib.request.Request(DEPLOY_URL + "config.js", headers={"User-Agent": "Mozilla/5.0"})
         with urllib.request.urlopen(req2, timeout=20) as r2:
             cfg = r2.read().decode("utf-8", "ignore")
-        check("live.config", "라이브 config.js에 siteUrl·aiFinderBanner 활성·coupangActive:false 반영",
-              "spend-auto-classifier/" in cfg and "coupangActive: false" in cfg and "ai-income-finder" in cfg, "config.js 200")
+        check("live.config",
+              "라이브 config.js: siteUrl·aiFinderBanner 활성·coupangActive:true·1팀 전달 상품/링크/대가성 문구",
+              "spend-auto-classifier/" in cfg and "ai-income-finder" in cfg
+              and "coupangActive: true" in cfg and COUPANG_TITLE in cfg and COUPANG_URL in cfg
+              and OFFICIAL_COUPANG_DISCLOSURE in cfg and "2027 가계부" not in cfg,
+              "config.js 200")
 
         ctx = browser.new_context(viewport={"width": 1280, "height": 900}, device_scale_factor=1)
         ctx.add_init_script(NO_SMOOTH_SCROLL)
@@ -376,31 +385,53 @@ def run_live(browser):
             top: document.querySelector('#sum-topcat').textContent.trim(),
             tax: document.querySelector('#sum-tax').textContent.trim(),
             rows: document.querySelectorAll('#tx-body tr').length,
+            sources: Array.from(document.querySelectorAll('#tx-body .tx-source')).map(td => td.innerText.trim()),
+            chips: Array.from(document.querySelectorAll('#loaded-files .file-chip')).map(li => li.innerText.replace(/\\s+/g, ' ').trim()),
             ai: document.querySelector('#ai-finder-slot').getAttribute('data-slot-state'),
+            aiHref: document.getElementById('ai-finder-cta') ? document.getElementById('ai-finder-cta').getAttribute('href') : '',
             cp: document.querySelector('#coupang-banner-slot').getAttribute('data-slot-state'),
+            cpTitle: document.querySelector('.promo-coupang .promo-title') ? document.querySelector('.promo-coupang .promo-title').textContent.trim() : '',
+            cpHref: document.getElementById('coupang-cta') ? document.getElementById('coupang-cta').getAttribute('href') : '',
+            cpTarget: document.getElementById('coupang-cta') ? document.getElementById('coupang-cta').getAttribute('target') : '',
+            cpRel: document.getElementById('coupang-cta') ? document.getElementById('coupang-cta').getAttribute('rel') : '',
+            cpCta: document.getElementById('coupang-cta') ? document.getElementById('coupang-cta').textContent.trim() : '',
+            cpDisclosure: document.getElementById('coupang-disclosure') ? document.getElementById('coupang-disclosure').textContent : '',
         })""")
         metrics["live_desktop"] = vals
-        check("live.sample", "라이브 샘플 분류: 995,000원·24건·공과금·세무 증빙 755,100원·25행",
+        check("live.sample", "라이브 샘플 분류: 995,000원·24건·공과금·세무 증빙 755,100원·25행·출처 '예시 내역'",
               vals["total"] == "995,000원" and vals["count"] == "24건" and vals["top"] == "공과금·세금·임대"
-              and vals["tax"] == "755,100원" and vals["rows"] == 25, json.dumps(vals, ensure_ascii=False))
-        check("live.slots", "라이브 슬롯: AI 진단기 active · 쿠팡 off · 외부요청 없음(AI 배너는 링크만)",
-              vals["ai"] == "active" and vals["cp"] == "off", f"ai={vals['ai']} cp={vals['cp']}")
+              and vals["tax"] == "755,100원" and vals["rows"] == 25
+              and len(vals["sources"]) == 25 and all(x == "예시 내역" for x in vals["sources"])
+              and len(vals["chips"]) == 1 and "예시 내역" in vals["chips"][0],
+              json.dumps({k: vals[k] for k in ("total", "count", "top", "tax", "rows")}, ensure_ascii=False))
+        check("live.slots", "라이브 슬롯: AI 진단기 active · 쿠팡 active · 외부요청 없음",
+              vals["ai"] == "active" and vals["aiHref"] == AI_FINDER_URL and vals["cp"] == "active",
+              f"ai={vals['ai']} cp={vals['cp']}")
+        check("live.coupang_banner",
+              "라이브 쿠팡 배너: 실제 상품명·단축 링크(_blank/noopener sponsored)·공식 대가성 문구",
+              vals["cpTitle"] == COUPANG_TITLE and vals["cpHref"] == COUPANG_URL
+              and vals["cpTarget"] == "_blank" and "noopener" in vals["cpRel"] and "sponsored" in vals["cpRel"]
+              and vals["cpCta"] == "쿠팡에서 보기" and vals["cpDisclosure"] == OFFICIAL_COUPANG_DISCLOSURE,
+              f"{vals['cpTitle']} · {vals['cpHref']}")
         page.evaluate("() => document.querySelector('#result').scrollIntoView({block:'start'})")
         page.wait_for_timeout(200)
         page.screenshot(path=os.path.join(PREVIEWS, "live_desktop_result.png"))
-        # CSV 다운로드 (라이브)
+        # CSV 다운로드 (라이브 샘플)
         try:
             with page.expect_download(timeout=8000) as dl:
                 page.click("#export-btn")
             d = dl.value
             path = d.path()
             data = open(path, "rb").read()
-            check("live.export", "라이브 CSV 다운로드: 파일명·UTF-8 BOM·25행",
+            txt_s = data.decode("utf-8-sig")
+            lines_s = txt_s.splitlines()
+            check("live.export", "라이브 CSV 다운로드: 파일명·UTF-8 BOM·9열(출처) 헤더·25행·출처 '예시 내역'",
                   d.suggested_filename == EXPORT_FILENAME and data[:3] == b"\xef\xbb\xbf"
-                  and len(data.decode("utf-8-sig").splitlines()) == 26,
+                  and len(lines_s) == 26 and lines_s[0] == CSV_HEADER
+                  and "2026-12-01,예시 내역,스타벅스 코리아,5600,식비·카페,주의,스타벅스,N," in txt_s,
                   f"{d.suggested_filename} · {len(data)} bytes")
         except Exception as e:  # noqa: BLE001
-            check("live.export", "라이브 CSV 다운로드: 파일명·UTF-8 BOM·25행", False, str(e)[:120])
+            check("live.export", "라이브 CSV 다운로드: 파일명·UTF-8 BOM·9열(출처) 헤더·25행·출처 '예시 내역'", False, str(e)[:120])
         # 모드 전환 (라이브)
         page.locator('label[for="mode-household"]').click()
         page.wait_for_timeout(150)
@@ -415,10 +446,162 @@ def run_live(browser):
               and hh["taxColVisible"] is False, json.dumps(hh, ensure_ascii=False))
         page.locator('label[for="mode-tax"]').click()
         page.wait_for_timeout(120)
+
+        # ---------- 라이브 다중 파일 합산 (2개 동시 → 3번째 추가 → 칩 제거 → CSV) ----------
+        csv_shinhan = (
+            "이용일자,가맹점명,이용금액,결제방법\n"
+            "2026-12-01,스타벅스 코리아,\"5,600\",신용\n"
+            "2026-12-02,카카오T 택시,9200,체크\n"
+            "2026-12-03,동네 철물점,15000,신용\n"
+        ).encode("utf-8")
+        xlsx_kb = make_xlsx([
+            ["거래일시", "가맹점", "승인금액"],
+            ["2026-12-05 10:00", "배달의민족", 23500],
+            ["2026-12-06 12:00", "한국전력공사", 42600],
+        ])
+        toss_csv = (
+            "거래일,적요,출금,입금,잔액\n"
+            "2026.12.08,넷플릭스,\"13,500\",,\"3,000,000\"\n"
+            "2026.12.09,아파트 관리비,\"210,000\",,\"2,790,000\"\n"
+            "2026.12.10,급여,,3200000,\"5,990,000\"\n"
+        ).encode("utf-8")
+        try:
+            page.click("#reset-btn")
+            page.wait_for_timeout(150)
+            csv_shinhan = (
+                "이용일자,가맹점명,이용금액,결제방법\n"
+                "2026-12-01,스타벅스 코리아,\"5,600\",신용\n"
+                "2026-12-02,카카오T 택시,9200,체크\n"
+                "2026-12-03,동네 철물점,15000,신용\n"
+            ).encode("utf-8")
+            xlsx_kb = make_xlsx([
+                ["거래일시", "가맹점", "승인금액"],
+                ["2026-12-05 10:00", "배달의민족", 23500],
+                ["2026-12-06 12:00", "한국전력공사", 42600],
+            ])
+            page.set_input_files("#file-input", files=[
+                {"name": "신한카드.csv", "mimeType": "text/csv", "buffer": csv_shinhan},
+                {"name": "국민카드.xlsx", "mimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "buffer": xlsx_kb},
+            ])
+            wait_sum(page, "95,900원")
+            page.wait_for_timeout(250)
+            hide_toast(page)
+            lm = page.evaluate("""() => ({
+                total: document.querySelector('#sum-total').textContent.trim(),
+                count: document.querySelector('#sum-count').textContent.trim(),
+                top: document.querySelector('#sum-topcat').textContent.trim(),
+                topSub: document.querySelector('#sum-topcat-sub').textContent.trim(),
+                tax: document.querySelector('#sum-tax').textContent.trim(),
+                rows: document.querySelectorAll('#tx-body tr').length,
+                sources: Array.from(document.querySelectorAll('#tx-body .tx-source')).map(td => td.innerText.trim()),
+                chips: Array.from(document.querySelectorAll('#loaded-files .file-chip')).map(li => li.innerText.replace(/\\s+/g, ' ').trim()),
+                segs: Array.from(document.querySelectorAll('#donut circle[data-cat]')).map(c => c.getAttribute('data-cat')),
+                meta: document.querySelector('#result-meta').textContent.trim(),
+            })""")
+            metrics["live_multi"] = lm
+            check("live.multi_merge",
+                  "라이브 다중 선택(신한카드.csv+국민카드.xlsx): 95,900원·5건·최다 공과금 44.4%·세무 증빙 51,800원·출처/칩 2개",
+                  lm["total"] == "95,900원" and lm["count"] == "5건" and lm["rows"] == 5
+                  and lm["top"] == "공과금·세금·임대" and lm["topSub"] == "42,600원 · 44.4%"
+                  and lm["tax"] == "51,800원" and "파일 2개 합산" in lm["meta"]
+                  and lm["sources"] == ["신한카드", "신한카드", "신한카드", "국민카드", "국민카드"]
+                  and len(lm["chips"]) == 2 and lm["segs"] == ["bills", "food", "etc", "transport"],
+                  f"{lm['total']} · {lm['sources']} · {lm['segs']}")
+            page.evaluate("() => document.querySelector('#result').scrollIntoView({block:'start'})")
+            page.wait_for_timeout(200)
+            page.screenshot(path=os.path.join(PREVIEWS, "live_desktop_multi.png"))
+            toss_csv = (
+                "거래일,적요,출금,입금,잔액\n"
+                "2026.12.08,넷플릭스,\"13,500\",,\"3,000,000\"\n"
+                "2026.12.09,아파트 관리비,\"210,000\",,\"2,790,000\"\n"
+                "2026.12.10,급여,,3200000,\"5,990,000\"\n"
+            ).encode("utf-8")
+            with page.expect_file_chooser() as fc:
+                page.click("#add-file-btn")
+            fc.value.set_files(files=[{"name": "토스뱅크.csv", "mimeType": "text/csv", "buffer": toss_csv}])
+            wait_sum(page, "319,400원")
+            page.wait_for_timeout(250)
+            hide_toast(page)
+            lm2 = page.evaluate("""() => ({
+                total: document.querySelector('#sum-total').textContent.trim(),
+                count: document.querySelector('#sum-count').textContent.trim(),
+                rows: document.querySelectorAll('#tx-body tr').length,
+                topSub: document.querySelector('#sum-topcat-sub').textContent.trim(),
+                tax: document.querySelector('#sum-tax').textContent.trim(),
+                chips: Array.from(document.querySelectorAll('#loaded-files .file-chip')).map(li => li.innerText.replace(/\\s+/g, ' ').trim()),
+                sources: Array.from(document.querySelectorAll('#tx-body .tx-source')).map(td => td.innerText.trim()),
+            })""")
+            check("live.multi_append",
+                  "라이브 '+ 파일 추가'로 토스뱅크.csv 이어 붙임: 319,400원·7건·입금 1건·최다 252,600원(79.1%)·칩 3개",
+                  lm2["total"] == "319,400원" and lm2["count"] == "7건" and lm2["rows"] == 8
+                  and lm2["topSub"] == "252,600원 · 79.1%" and lm2["tax"] == "275,300원"
+                  and len(lm2["chips"]) == 3 and lm2["sources"].count("토스뱅크") == 3,
+                  f"{lm2['total']} · {lm2['chips']}")
+            with page.expect_download(timeout=8000) as dl:
+                page.click("#export-btn")
+            d2 = dl.value
+            t2 = open(d2.path(), "rb").read().decode("utf-8-sig")
+            l2 = t2.splitlines()
+            check("live.multi_export",
+                  "라이브 합산 CSV: 9열(출처) 헤더·9행(헤더+8)·출처 신한3/국민2/토스3",
+                  l2[0] == CSV_HEADER and len(l2) == 9
+                  and sum(1 for x in l2[1:] if ",신한카드," in x) == 3
+                  and sum(1 for x in l2[1:] if ",국민카드," in x) == 2
+                  and sum(1 for x in l2[1:] if ",토스뱅크," in x) == 3
+                  and "2026-12-10,토스뱅크,급여,3200000,수입(지출제외),-" in t2,
+                  f"rows={len(l2)}")
+            hide_toast(page)
+            page.locator('#loaded-files .file-chip', has_text='국민카드.xlsx').locator('.file-chip-remove').click()
+            wait_sum(page, "253,300원")
+            page.wait_for_timeout(200)
+            lm3 = page.evaluate("""() => ({
+                total: document.querySelector('#sum-total').textContent.trim(),
+                count: document.querySelector('#sum-count').textContent.trim(),
+                topSub: document.querySelector('#sum-topcat-sub').textContent.trim(),
+                tax: document.querySelector('#sum-tax').textContent.trim(),
+                chips: Array.from(document.querySelectorAll('#loaded-files .file-chip')).map(li => li.innerText.replace(/\\s+/g, ' ').trim()),
+                sources: Array.from(document.querySelectorAll('#tx-body .tx-source')).map(td => td.innerText.trim()),
+            })""")
+            check("live.multi_remove",
+                  "라이브 칩 '국민카드.xlsx ×' 제거 → 253,300원·5건·공과금 210,000원(82.9%)·세무 증빙 232,700원·칩 2개",
+                  lm3["total"] == "253,300원" and lm3["count"] == "5건"
+                  and lm3["topSub"] == "210,000원 · 82.9%" and lm3["tax"] == "232,700원"
+                  and len(lm3["chips"]) == 2 and ",국민카드," not in ",".join(lm3["sources"])
+                  and lm3["sources"].count("신한카드") == 3 and lm3["sources"].count("토스뱅크") == 3,
+                  f"{lm3['total']} · {lm3['chips']}")
+            hide_toast(page)
+        except Exception as e:  # noqa: BLE001
+            check("live.multi_exception", "라이브 다중 파일 합산 검증 예외 없음", False, str(e)[:300])
+
+        # ---------- 쿠팡 파트너스 배너 + 공식 대가성 문구 한 화면 스크린샷 (1팀 전달용) ----------
+        page.click("#sample-btn")
+        page.wait_for_selector("#result:not([hidden])")
+        wait_sum(page, "995,000원")
+        hide_toast(page)
+        page.evaluate("() => document.querySelector('#coupang-banner').scrollIntoView({block:'center'})")
+        page.wait_for_timeout(250)
+        hide_toast(page)
+        coupon_shot = os.path.join(PREVIEWS, "live_coupang_banner_for_1team.png")
+        page.screenshot(path=coupon_shot)
+        coupon_size = os.path.getsize(coupon_shot) if os.path.exists(coupon_shot) else 0
+        check("live.coupang_screenshot",
+              "라이브 쿠팡 배너·링크·공식 대가성 문구가 한 화면에 보이는 PNG 저장(5MB 이하)",
+              os.path.exists(coupon_shot) and 5000 < coupon_size <= 5 * 1024 * 1024
+              and page.evaluate("""() => {
+                  const b = document.querySelector('#coupang-banner');
+                  const d = document.getElementById('coupang-disclosure');
+                  const c = document.getElementById('coupang-cta');
+                  if (!b || !d || !c) return false;
+                  const br = b.getBoundingClientRect(), dr = d.getBoundingClientRect(), cr = c.getBoundingClientRect();
+                  const inView = (r) => r.top >= 0 && r.bottom <= window.innerHeight && r.left >= 0 && r.right <= window.innerWidth;
+                  return inView(br) && inView(dr) && inView(cr) && d.textContent === %s;
+              }""" % json.dumps(OFFICIAL_COUPANG_DISCLOSURE)),
+              f"previews/live_coupang_banner_for_1team.png · {coupon_size} bytes")
         # 슬롯 스크린샷
         page.locator("#slots").scroll_into_view_if_needed()
         page.wait_for_timeout(150)
         page.screenshot(path=os.path.join(PREVIEWS, "live_desktop_slots.png"))
+
         # 모바일 라이브
         mctx = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True)
         mctx.add_init_script(NO_SMOOTH_SCROLL)
@@ -438,6 +621,25 @@ def run_live(browser):
         pm.evaluate("() => document.querySelector('#result').scrollIntoView({block:'start'})")
         pm.wait_for_timeout(200)
         pm.screenshot(path=os.path.join(PREVIEWS, "live_mobile_result.png"))
+        # 모바일 다중 파일 합산 화면
+        pm.click("#reset-btn")
+        pm.wait_for_timeout(150)
+        pm.set_input_files("#file-input", files=[
+            {"name": "신한카드.csv", "mimeType": "text/csv", "buffer": csv_shinhan},
+            {"name": "국민카드.xlsx", "mimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "buffer": xlsx_kb},
+        ])
+        wait_sum(pm, "95,900원")
+        pm.wait_for_timeout(250)
+        hide_toast(pm)
+        ov_m2 = overflow_info(pm)
+        check("live.mobile_multi_overflow", "라이브 모바일 390px 다중 파일 합산(칩 2개·출처 열 포함) 가로 스크롤 0",
+              ov_m2["docScrollWidth"] <= ov_m2["innerWidth"] and not ov_m2["offenders"]
+              and pm.evaluate("() => document.querySelectorAll('#loaded-files .file-chip').length") == 2,
+              f"scrollWidth {ov_m2['docScrollWidth']} / {ov_m2['innerWidth']} · offenders {ov_m2['offenders'][:3]}")
+        pm.evaluate("() => window.scrollTo(0, 0)")
+        pm.evaluate("() => document.querySelector('#result').scrollIntoView({block:'start'})")
+        pm.wait_for_timeout(200)
+        pm.screenshot(path=os.path.join(PREVIEWS, "live_mobile_multi.png"))
         mctx.close()
         ctx.close()
     except Exception as e:  # noqa: BLE001
@@ -517,13 +719,15 @@ def main():
               "aiFinderBanner → ai-income-finder")
         cp_m = re.search(r"coupangBanner:\s*\{([\s\S]*?)\n\s*\}", config_js)
         cp_block = cp_m.group(1) if cp_m else ""
-        check("config.coupang_placeholder",
-              "config.js coupangActive:false 플레이스홀더 + 공식 대가성 문구·url 준비",
-              re.search(r"coupangActive:\s*false", config_js) is not None
-              and bool(cp_block) and "enabled: false" in cp_block
+        check("config.coupang_active",
+              "config.js coupangActive:true + 1팀 전달 실제 상품명·단축 링크·공식 대가성 문구",
+              re.search(r"coupangActive:\s*true", config_js) is not None
+              and bool(cp_block) and "enabled: true" in cp_block
+              and ("title: '" + COUPANG_TITLE + "'") in cp_block
+              and ("url: '" + COUPANG_URL + "'") in cp_block
               and ("disclosure: '" + OFFICIAL_COUPANG_DISCLOSURE + "'") in cp_block
-              and "url: ''" in cp_block,
-              "coupangActive:false + 대가성 문구 포함")
+              and "2027 가계부" not in config_js,
+              "coupangActive:true + 실제 상품 링크")
         ad_m = re.search(r"adsense:\s*\{([\s\S]*?)\n\s*\}", config_js)
         ad_block = ad_m.group(1) if ad_m else ""
         check("config.adsense_ready",
@@ -598,6 +802,9 @@ def main():
                         bodyText: document.body.innerText,
                         privacyText: q('#privacy-banner') ? q('#privacy-banner').innerText : '',
                         privacyVisible: q('#privacy-banner') ? q('#privacy-banner').getBoundingClientRect().height > 0 : false,
+                        heroSub: q('.hero-sub') ? q('.hero-sub').innerText.replace(/\\s+/g, ' ').trim() : '',
+                        dzSub: q('.dz-sub') ? q('.dz-sub').innerText.trim() : '',
+                        dzTitle: q('.dz-title') ? q('.dz-title').innerText.trim() : '',
                         chips: Array.from(document.querySelectorAll('.format-chips .chip')).map(x => x.textContent.trim()),
                         footerText: q('.site-footer') ? q('.site-footer').innerText : '',
                         catCards: Array.from(document.querySelectorAll('#cat-grid .cat-card')).map(c => ({key: c.getAttribute('data-cat'), name: c.querySelector('h3').textContent.trim(), text: c.innerText})),
@@ -617,6 +824,13 @@ def main():
                                 aiTarget: document.getElementById('ai-finder-cta') ? document.getElementById('ai-finder-cta').getAttribute('target') : '',
                                 aiRel: document.getElementById('ai-finder-cta') ? document.getElementById('ai-finder-cta').getAttribute('rel') : '',
                                 cpHidden: cp.hidden, cpState: cp.getAttribute('data-slot-state'), cpHtml: cp.innerHTML,
+                                cpTitle: q('.promo-coupang .promo-title') ? q('.promo-coupang .promo-title').textContent.trim() : '',
+                                cpDesc: q('.promo-coupang .promo-desc') ? q('.promo-coupang .promo-desc').textContent.trim() : '',
+                                cpCta: document.getElementById('coupang-cta') ? document.getElementById('coupang-cta').textContent.trim() : '',
+                                cpHref: document.getElementById('coupang-cta') ? document.getElementById('coupang-cta').getAttribute('href') : '',
+                                cpTarget: document.getElementById('coupang-cta') ? document.getElementById('coupang-cta').getAttribute('target') : '',
+                                cpRel: document.getElementById('coupang-cta') ? document.getElementById('coupang-cta').getAttribute('rel') : '',
+                                cpDisclosure: document.getElementById('coupang-disclosure') ? document.getElementById('coupang-disclosure').textContent : '',
                                 adHidden: ad.hidden, adReady: ad.getAttribute('data-ad-ready'), adSlotName: ad.getAttribute('data-ad-slot'), adHtml: ad.innerHTML
                             };
                         })(),
@@ -627,9 +841,13 @@ def main():
                             taxChecked: q('#mode-tax').checked,
                             activeElementCount: document.querySelectorAll('.cat-select').length,
                             fileInputAccept: q('#file-input').getAttribute('accept'),
+                            fileInputMultiple: q('#file-input').hasAttribute('multiple'),
                             dropzoneRole: q('#dropzone').getAttribute('role'),
                             dropzoneTab: q('#dropzone').getAttribute('tabindex'),
-                            ids: ['dropzone','file-input','paste-toggle','paste-panel','paste-area','paste-run','sample-btn','mapping-panel','map-date','map-merchant','map-amount','map-deposit','map-memo','mapping-apply','result','summary-grid','sum-total','sum-count','sum-topcat','sum-tax','donut','bar-list','tx-body','search-input','filter-category','export-btn','reset-btn','ai-finder-slot','coupang-banner-slot','ad-container'].filter(id => !document.getElementById(id))
+                            fileBarHidden: q('#file-bar').hidden,
+                            addFileBtnText: q('#add-file-btn') ? q('#add-file-btn').innerText.replace(/\\s+/g, ' ').trim() : '',
+                            tableHeaders: Array.from(document.querySelectorAll('#ledger-table thead th')).map(th => th.textContent.trim()),
+                            ids: ['dropzone','file-input','paste-toggle','paste-panel','paste-area','paste-run','sample-btn','mapping-panel','map-date','map-merchant','map-amount','map-deposit','map-memo','mapping-apply','result','summary-grid','sum-total','sum-count','sum-topcat','sum-tax','donut','bar-list','tx-body','search-input','filter-category','export-btn','reset-btn','file-bar','loaded-files','file-count','add-file-btn','ai-finder-slot','coupang-banner-slot','ad-container'].filter(id => !document.getElementById(id))
                         }
                     };
                 }"""
@@ -653,19 +871,25 @@ def main():
             check("seo.viewport", "viewport 메타 존재", "width=device-width" in seo["viewport"], seo["viewport"])
             check("seo.h1", "h1에 '카드·통장 내역'·'1초'·'자동 분류' 문구",
                   "카드·통장 내역" in seo["h1"] and "1초" in seo["h1"] and "자동 분류" in seo["h1"], seo["h1"])
-            check("seo.jsonld", "JSON-LD FAQPage 8문항 + Question/Answer 유효 + WebApplication(url)",
-                  seo["faqCount"] == 8 and seo["faqValid"] and seo["appLd"] and seo["appLdUrl"] == DEPLOY_URL,
+            check("seo.jsonld", "JSON-LD FAQPage 9문항 + Question/Answer 유효 + WebApplication(url)",
+                  seo["faqCount"] == 9 and seo["faqValid"] and seo["appLd"] and seo["appLdUrl"] == DEPLOY_URL,
                   f"FAQ {seo['faqCount']}문항 · LD {seo['ldCount']}개")
-            check("seo.faq_match", "화면 FAQ(details) 8문항 질문 == JSON-LD 질문",
-                  seo["faqDetails"] == 8 and seo["faqSummaryTexts"] == seo["faqQuestions"],
+            check("seo.faq_match", "화면 FAQ(details) 9문항 질문 == JSON-LD 질문 (다중 파일 합산 FAQ 포함)",
+                  seo["faqDetails"] == 9 and seo["faqSummaryTexts"] == seo["faqQuestions"]
+                  and "여러 카드사·통장 파일을 한꺼번에 올려도 되나요?" in seo["faqQuestions"],
                   f"화면 {seo['faqDetails']} / LD {seo['faqCount']}")
             check("privacy.banner", "히어로에 '100% 브라우저 로컬 처리' 개인정보 보호 배너 노출",
                   seo["privacyVisible"] and "100% 브라우저 로컬 처리" in seo["privacyText"]
                   and "서버로 전송되지 않아요" in seo["privacyText"], seo["privacyText"].replace("\n", " ")[:80])
-            check("privacy.chips", "지원 형식·은행/카드 칩 8종 + '서버 전송 없음' 칩",
-                  len(seo["chips"]) == 8 and "서버 전송 없음" in seo["chips"]
+            check("privacy.chips", "지원 형식·은행/카드 칩 9종(여러 파일 합산 포함) + '서버 전송 없음' 칩",
+                  len(seo["chips"]) == 9 and "서버 전송 없음" in seo["chips"] and "여러 파일 합산" in seo["chips"]
                   and all(k in seo["chips"] for k in ["신한카드", "국민카드", "삼성카드", "현대카드", "토스뱅크", "카카오뱅크", "CSV · TSV · XLSX"]),
                   ", ".join(seo["chips"]))
+            check("copy.multi_file", "히어로·드롭존 문구에 '여러 카드사·통장 파일 한꺼번에 취합' 강조 + 개인정보 문구 유지",
+                  "여러 카드사·통장" in seo["heroSub"] and "한꺼번에" in seo["heroSub"] and "취합" in seo["heroSub"]
+                  and "여러 파일 동시에 가능" in seo["dzTitle"] and "여러 카드사·통장 파일" in seo["dzSub"]
+                  and "100% 브라우저 로컬 처리" in seo["privacyText"] and "서버로 전송되지 않아요" in seo["privacyText"],
+                  seo["heroSub"][:70])
             check("content.categories", "7개 카테고리 가이드 카드(식비·교통·통신·쇼핑·접대·공과금·기타)",
                   len(seo["catCards"]) == 7
                   and [c["key"] for c in seo["catCards"]] == ["food", "transport", "telecom", "supplies", "gathering", "bills", "etc"]
@@ -678,10 +902,15 @@ def main():
                   seo["initial"]["resultHidden"] is True and seo["initial"]["mappingHidden"] is True
                   and seo["initial"]["pasteHidden"] is True and seo["initial"]["taxChecked"] is True,
                   json.dumps(seo["initial"], ensure_ascii=False)[:100])
-            check("initial.ids", "필수 DOM id 33개 모두 존재 · 파일 입력 accept · 드롭존 role/tabindex",
+            check("initial.ids", "필수 DOM id 37개 모두 존재 · 파일 입력 accept/multiple · 드롭존 role/tabindex · 파일 칩 바 초기 숨김",
                   not seo["initial"]["ids"] and ".csv" in seo["initial"]["fileInputAccept"] and ".xlsx" in seo["initial"]["fileInputAccept"]
-                  and seo["initial"]["dropzoneRole"] == "button" and seo["initial"]["dropzoneTab"] == "0",
-                  "ids OK")
+                  and seo["initial"]["fileInputMultiple"] is True
+                  and seo["initial"]["dropzoneRole"] == "button" and seo["initial"]["dropzoneTab"] == "0"
+                  and seo["initial"]["fileBarHidden"] is True
+                  and "다른 카드사·통장 파일 추가" in seo["initial"]["addFileBtnText"]
+                  and "출처" in seo["initial"]["tableHeaders"]
+                  and seo["initial"]["tableHeaders"][:3] == ["날짜", "출처", "가맹점 · 적요"],
+                  f"ids OK · headers {seo['initial']['tableHeaders']}")
             check("slots.ai_active", "AI 부수익 1분 진단기 배너 활성: 배지·제목·설명·무료 note·CTA·링크(_blank/noopener)",
                   seo["slots"]["aiHidden"] is False and seo["slots"]["aiState"] == "active"
                   and seo["slots"]["aiBadge"] == "N잡·사업자 다음 스텝"
@@ -691,9 +920,16 @@ def main():
                   and seo["slots"]["aiHref"] == AI_FINDER_URL and seo["slots"]["aiTarget"] == "_blank"
                   and "noopener" in seo["slots"]["aiRel"] and "sponsored" not in seo["slots"]["aiRel"],
                   f"{seo['slots']['aiTitle'][:32]} · {seo['slots']['aiHref']}")
-            check("slots.coupang_off", "쿠팡 파트너스 슬롯 기본 숨김(data-slot-state=off, coupangActive:false)",
-                  seo["slots"]["cpHidden"] is True and seo["slots"]["cpState"] == "off" and seo["slots"]["cpHtml"] == "",
-                  "coupang slot off")
+            check("slots.coupang_active", "쿠팡 파트너스 슬롯 활성: 실제 상품명·단축 링크(_blank/sponsored)·공식 대가성 문구",
+                  seo["slots"]["cpHidden"] is False and seo["slots"]["cpState"] == "active"
+                  and seo["slots"]["cpTitle"] == COUPANG_TITLE
+                  and len(seo["slots"]["cpDesc"]) > 20
+                  and seo["slots"]["cpHref"] == COUPANG_URL
+                  and seo["slots"]["cpTarget"] == "_blank"
+                  and "noopener" in seo["slots"]["cpRel"] and "sponsored" in seo["slots"]["cpRel"]
+                  and seo["slots"]["cpCta"] == "쿠팡에서 보기"
+                  and seo["slots"]["cpDisclosure"] == OFFICIAL_COUPANG_DISCLOSURE,
+                  f"{seo['slots']['cpTitle']} · {seo['slots']['cpHref']}")
             check("slots.adsense_container", "AdSense 준비 컨테이너 존재 · 숨김 · data-ad-ready/slot 속성 · 외부 스크립트 없음",
                   seo["slots"]["adHidden"] is True and seo["slots"]["adReady"] == "true"
                   and seo["slots"]["adSlotName"] == "spend-auto-classifier-below-results" and seo["slots"]["adHtml"] == ""
@@ -815,11 +1051,24 @@ def main():
                   agg_logic["top"] == ["bills", 419000, 42.1], str(agg_logic["top"]))
             check("logic.sample_deductible", "세무 증빙 참고 합계 = 공제 가능 항목 합계 755,100원",
                   agg_logic["deductible"] == 755100, f"{agg_logic['deductible']}")
-            check("logic.csv_serialize", "toCSV: 8열 헤더 · 26행(헤더+25) · 입금은 '수입(지출제외)'·힌트 '-'",
-                  agg_logic["csvHead"] == "날짜,가맹점,금액(원),분류,세무 힌트,매칭 키워드,직접 수정,메모"
+            check("logic.csv_serialize", "toCSV: 9열 헤더(출처 포함) · 26행(헤더+25) · 입금은 '수입(지출제외)'·힌트 '-'",
+                  agg_logic["csvHead"] == CSV_HEADER
                   and agg_logic["csvLineCount"] == 26
                   and "급여,3200000,수입(지출제외),-" in agg_logic["csvIncomeLine"],
                   agg_logic["csvIncomeLine"])
+            src_logic = page.evaluate("""() => {
+                const api = window.SpendClassifier;
+                const grid = api.parseDelimited('이용일자,가맹점명,이용금액\\n2026-12-01,스타벅스 코리아,5600\\n');
+                const d = api.detectMapping(grid);
+                const txs = api.buildTransactions(grid, d.headerIdx, d.map, '신한카드');
+                const csv = api.toCSV(txs).split('\\r\\n');
+                return { source: txs[0].sourceFile, header: csv[0], row: csv[1], label: api.deriveSourceLabel('국민카드.xlsx'), label2: api.deriveSourceLabel('거래내역') };
+            }""")
+            check("logic.sourcefile", "buildTransactions sourceFile · toCSV 출처 열 · deriveSourceLabel 확장자 제거",
+                  src_logic["source"] == "신한카드" and src_logic["header"] == CSV_HEADER
+                  and src_logic["row"] == "2026-12-01,신한카드,스타벅스 코리아,5600,식비·카페,주의,스타벅스,N,"
+                  and src_logic["label"] == "국민카드" and src_logic["label2"] == "거래내역",
+                  json.dumps(src_logic, ensure_ascii=False))
             check("logic.export_filename", "내보내기 파일명 = 분류완료_가계부_세무정리.csv",
                   page.evaluate("() => window.SpendClassifier.exportFilename") == EXPORT_FILENAME, EXPORT_FILENAME)
 
@@ -865,6 +1114,13 @@ def main():
                             width: li.querySelector('.bar-fill') ? li.querySelector('.bar-fill').style.width : ''
                         })),
                         rows,
+                        sources: Array.from(document.querySelectorAll('#tx-body .tx-source')).map(td => td.innerText.trim()),
+                        fileChips: Array.from(document.querySelectorAll('#loaded-files .file-chip')).map(li => ({
+                            name: li.querySelector('.file-chip-name') ? li.querySelector('.file-chip-name').textContent : '',
+                            count: li.querySelector('.file-chip-count') ? li.querySelector('.file-chip-count').textContent : '',
+                            text: li.innerText.replace(/\\s+/g, ' ').trim()
+                        })),
+                        fileBarHidden: q('#file-bar').hidden,
                         tableCount: txt('#table-count'),
                         footNote: txt('#table-foot-note'),
                         taxColHeaderDisplay: getComputedStyle(document.querySelector('#ledger-table th.col-tax')).display,
@@ -879,6 +1135,11 @@ def main():
                   "예시 내역" in res["fileName"] and "총 25건" in res["meta"] and "지출 24건" in res["meta"]
                   and "입금 1건" in res["meta"] and "컬럼 자동 인식 (날짜=거래일시 · 가맹점=적요 · 금액=출금 · 입금=입금)" in res["meta"],
                   res["meta"])
+            check("sample.source_filebar", "샘플 25행 출처 열='예시 내역' · 파일 칩 1개('예시 내역 (25건)') · '+ 파일 추가' 버튼 노출",
+                  len(res["sources"]) == 25 and all(s == "예시 내역" for s in res["sources"])
+                  and res["fileBarHidden"] is False and len(res["fileChips"]) == 1
+                  and res["fileChips"][0]["name"] == "예시 내역 (카카오뱅크·카드 혼합 25건)" and res["fileChips"][0]["count"] == "(25건)",
+                  f"sources={res['sources'][:1]} · chips={res['fileChips']}")
             check("sample.summary", "요약 카드: 총 지출 995,000원 · 지출 24건 · 최다 공과금·세금·임대(419,000원·42.1%) · 세무 증빙 755,100원",
                   res["total"] == "995,000원" and res["count"] == "24건"
                   and res["top"] == "공과금·세금·임대" and res["topSub"] == "419,000원 · 42.1%"
@@ -1028,9 +1289,9 @@ def main():
             check("mode.household_ui", "생활 가계부 모드: #result.mode-household · 안내 문구 전환",
                   "mode-household" in hh["resultClass"] and hh["checked"] and "생활 가계부 모드" in hh["note"],
                   hh["note"][:50])
-            check("mode.household_taxcol_hidden", "생활 가계부 모드: 표의 세무 힌트 열 숨김(헤더·셀 display none, 보이는 셀 5개)",
+            check("mode.household_taxcol_hidden", "생활 가계부 모드: 표의 세무 힌트 열 숨김(헤더·셀 display none, 출처 열 포함 7셀 중 보이는 셀 6개)",
                   hh["thDisplay"] == "none" and hh["tdDisplay"] == "none" and hh["taxCellVisible"] is False
-                  and hh["cellsPerRow"] == 6 and hh["visibleCells"] == 5,
+                  and hh["cellsPerRow"] == 7 and hh["visibleCells"] == 6,
                   f"th={hh['thDisplay']} td={hh['tdDisplay']} visible={hh['visibleCells']}")
             check("mode.household_card", "생활 가계부 모드 4번째 카드: '최대 지출 1건' 210,000원 (아파트 관리비 · 공과금·세금·임대)",
                   hh["taxLabel"] == "최대 지출 1건" and hh["tax"] == "210,000원"
@@ -1112,11 +1373,11 @@ def main():
             lines = csv_text.splitlines()
             check("export.filename", f"CSV 다운로드 파일명 = {EXPORT_FILENAME}", d.suggested_filename == EXPORT_FILENAME, d.suggested_filename)
             check("export.bom", "CSV 파일이 UTF-8 BOM(EF BB BF)으로 시작 (한국 엑셀 호환)", raw[:3] == b"\xef\xbb\xbf", raw[:3].hex())
-            check("export.header", "CSV 헤더 8열: 날짜,가맹점,금액(원),분류,세무 힌트,매칭 키워드,직접 수정,메모",
-                  lines[0] == "날짜,가맹점,금액(원),분류,세무 힌트,매칭 키워드,직접 수정,메모", lines[0])
-            check("export.rows", "CSV 26행(헤더+25) · 스타벅스 식비·주의·매칭 키워드 · 급여 수입(지출제외) · 철물점 기타·확인 필요",
-                  len(lines) == 26 and "스타벅스 코리아,5600,식비·카페,주의,스타벅스,N," in csv_text
-                  and "급여,3200000,수입(지출제외),-,," in csv_text
+            check("export.header", "CSV 헤더 9열: 날짜,출처,가맹점,금액(원),분류,세무 힌트,매칭 키워드,직접 수정,메모",
+                  lines[0] == CSV_HEADER, lines[0])
+            check("export.rows", "CSV 26행(헤더+25) · 출처='예시 내역' · 스타벅스 식비·주의·매칭 키워드 · 급여 수입(지출제외) · 철물점 기타·확인 필요",
+                  len(lines) == 26 and "2026-12-01,예시 내역,스타벅스 코리아,5600,식비·카페,주의,스타벅스,N," in csv_text
+                  and "급여,3200000,수입(지출제외),-," in csv_text
                   and "동네 철물점,15000,기타·미분류,확인 필요,,N," in csv_text
                   and "아파트 관리비,210000,공과금·세금·임대,공제 가능,관리비,N," in csv_text,
                   f"{len(lines)}행")
@@ -1126,7 +1387,9 @@ def main():
             # ================================================================
             # G. 파일 업로드 · 붙여넣기 · 수동 매핑 · XLSX
             # ================================================================
-            # G1) UTF-8 카드 CSV
+            # G1) UTF-8 카드 CSV (이전 합산 초기화 후 단일 파일 검증)
+            page.click("#reset-btn")
+            page.wait_for_timeout(120)
             csv_card = (
                 "이용일자,가맹점명,이용금액,결제방법\n"
                 "2026-12-01,스타벅스 코리아,\"5,600\",신용\n"
@@ -1145,17 +1408,25 @@ def main():
                 rows: document.querySelectorAll('#tx-body tr').length,
                 mappingHidden: document.querySelector('#mapping-panel').hidden,
                 cats: Array.from(document.querySelectorAll('#tx-body .cat-select')).map(s => s.value),
-                merchants: Array.from(document.querySelectorAll('#tx-body .tx-merchant')).map(s => s.textContent)
+                merchants: Array.from(document.querySelectorAll('#tx-body .tx-merchant')).map(s => s.textContent),
+                sources: Array.from(document.querySelectorAll('#tx-body .tx-source')).map(td => td.innerText.trim()),
+                chips: Array.from(document.querySelectorAll('#loaded-files .file-chip')).map(li => li.innerText.replace(/\\s+/g, ' ').trim()),
+                addBtnVisible: document.querySelector('#add-file-btn').offsetParent !== null
             })""")
             metrics["upload_csv"] = up1
-            check("upload.csv_utf8", "UTF-8 카드 CSV(이용일자/가맹점명/이용금액/결제방법) 업로드 → 3행 · 29,800원 · 자동 매핑",
+            check("upload.csv_utf8", "UTF-8 카드 CSV(이용일자/가맹점명/이용금액/결제방법) 업로드 → 3행 · 29,800원 · 자동 매핑 · 출처='신한카드_12월'",
                   up1["fileName"] == "신한카드_12월.csv" and up1["total"] == "29,800원" and up1["count"] == "3건"
                   and up1["rows"] == 3 and up1["mappingHidden"] is True
                   and up1["cats"] == ["food", "transport", "etc"]
+                  and up1["sources"] == ["신한카드_12월", "신한카드_12월", "신한카드_12월"]
+                  and len(up1["chips"]) == 1 and "신한카드_12월.csv (3건)" in up1["chips"][0]
+                  and up1["addBtnVisible"] is True
                   and "컬럼 자동 인식 (날짜=이용일자 · 가맹점=가맹점명 · 금액=이용금액)" in up1["meta"],
-                  f"{up1['total']} · {up1['meta'][:60]}")
+                  f"{up1['total']} · {up1['meta'][:60]} · chips {up1['chips']}")
 
-            # G2) EUC-KR 은행 CSV
+            # G2) EUC-KR 은행 CSV (초기화 후)
+            page.click("#reset-btn")
+            page.wait_for_timeout(120)
             csv_bank_text = (
                 "거래일,적요,출금,입금,잔액\n"
                 "2026.12.05,한국전력공사,\"42,600\",,\"1,000,000\"\n"
@@ -1184,7 +1455,9 @@ def main():
                   and "입금 1건" in up2["countSub"] and "2,500,000원" in up2["countSub"],
                   f"{up2['total']} · {up2['merchants']} · {up2['dates']}")
 
-            # G3) 엑셀 붙여넣기 (TSV)
+            # G3) 엑셀 붙여넣기 (TSV · 초기화 후)
+            page.click("#reset-btn")
+            page.wait_for_timeout(120)
             page.click("#paste-toggle")
             page.wait_for_timeout(100)
             paste_open = page.evaluate("() => ({ hidden: document.querySelector('#paste-panel').hidden, expanded: document.querySelector('#paste-toggle').getAttribute('aria-expanded') })")
@@ -1201,15 +1474,19 @@ def main():
                 count: document.querySelector('#sum-count').textContent.trim(),
                 cats: Array.from(document.querySelectorAll('#tx-body .cat-select')).map(s => s.value),
                 memos: Array.from(document.querySelectorAll('#tx-body .tx-memo')).map(s => s.textContent),
+                sources: Array.from(document.querySelectorAll('#tx-body .tx-source')).map(td => td.innerText.trim()),
                 pasteHidden: document.querySelector('#paste-panel').hidden
             })""")
-            check("paste.tsv", "엑셀 복사 표(TSV, 날짜/사용처/승인금액) 붙여넣기 → 3행 · 58,400원 · 식비/통신/쇼핑 분류",
+            check("paste.tsv", "엑셀 복사 표(TSV, 날짜/사용처/승인금액) 붙여넣기 → 3행 · 58,400원 · 식비/통신/쇼핑 분류 · 출처='엑셀 붙여넣기'",
                   up3["fileName"] == "엑셀에서 붙여넣은 내역" and up3["total"] == "58,400원" and up3["count"] == "3건"
                   and up3["cats"] == ["food", "telecom", "supplies"] and up3["pasteHidden"] is True
-                  and up3["memos"] == ["저녁", "구독", "생필품"],
+                  and up3["memos"] == ["저녁", "구독", "생필품"]
+                  and up3["sources"] == ["엑셀 붙여넣기", "엑셀 붙여넣기", "엑셀 붙여넣기"],
                   f"{up3['total']} · {up3['cats']} · {up3['memos']}")
 
-            # G4) 수동 컬럼 매핑 폴백 (낯선 헤더)
+            # G4) 수동 컬럼 매핑 폴백 (낯선 헤더 · 초기화 후)
+            page.click("#reset-btn")
+            page.wait_for_timeout(120)
             csv_unknown = (
                 "colA,colB,colC,colD\n"
                 "2026-12-12,GS25 편의점,4300,메모1\n"
@@ -1269,7 +1546,9 @@ def main():
             check("mapping.collapse", "매핑 패널 '접기' 토글 → 본문 숨김 · 라벨 '펼치기'", collapsed["bodyHidden"] is True and collapsed["label"] == "펼치기" and collapsed["expanded"] == "false", str(collapsed))
             page.click("#mapping-toggle")
 
-            # G5) XLSX 업로드 (브라우저 내장 DecompressionStream 해제)
+            # G5) XLSX 업로드 (브라우저 내장 DecompressionStream 해제 · 초기화 후)
+            page.click("#reset-btn")
+            page.wait_for_timeout(120)
             xlsx_bytes = make_xlsx([
                 ["거래일시", "가맹점", "승인금액"],
                 ["2026-12-14 08:30", "스타벅스 코리아", 5600],
@@ -1309,15 +1588,297 @@ def main():
                 mappingHidden: document.querySelector('#mapping-panel').hidden,
                 pasteHidden: document.querySelector('#paste-panel').hidden,
                 txCount: window.SpendClassifier.getState().txs.length,
+                filesCount: window.SpendClassifier.getState().files.length,
+                pendingCount: window.SpendClassifier.getState().pendingFiles.length,
+                chips: document.querySelectorAll('#loaded-files .file-chip').length,
+                fileBarHidden: document.querySelector('#file-bar').hidden,
                 gridNull: window.SpendClassifier.getState().grid === null,
                 fileValue: document.querySelector('#file-input').value,
                 toast: document.querySelector('#toast').textContent
             })""")
-            check("reset.clear", "처음부터 다시: 결과·매핑 숨김 · 상태/배열 비움 · 파일 입력 초기화 · 안내 토스트",
+            check("reset.clear", "처음부터 다시: 결과·매핑 숨김 · 합산 파일/칩/상태 비움 · 파일 입력 초기화 · 안내 토스트",
                   reset["resultHidden"] is True and reset["mappingHidden"] is True and reset["pasteHidden"] is True
-                  and reset["txCount"] == 0 and reset["gridNull"] is True and reset["fileValue"] == ""
+                  and reset["txCount"] == 0 and reset["filesCount"] == 0 and reset["pendingCount"] == 0
+                  and reset["chips"] == 0 and reset["fileBarHidden"] is True
+                  and reset["gridNull"] is True and reset["fileValue"] == ""
                   and "모두 지웠어요" in reset["toast"],
-                  json.dumps(reset, ensure_ascii=False)[:120])
+                  json.dumps(reset, ensure_ascii=False)[:160])
+
+            # ================================================================
+            # M. 다중 파일 합산 (여러 카드사·통장 파일 한꺼번에 · 추가 · 제거)
+            # ================================================================
+            # M1) 파일 2개 동시 선택: 신한카드.csv + 국민카드.xlsx
+            csv_shinhan = (
+                "이용일자,가맹점명,이용금액,결제방법\n"
+                "2026-12-01,스타벅스 코리아,\"5,600\",신용\n"
+                "2026-12-02,카카오T 택시,9200,체크\n"
+                "2026-12-03,동네 철물점,15000,신용\n"
+            ).encode("utf-8")
+            xlsx_kb = make_xlsx([
+                ["거래일시", "가맹점", "승인금액"],
+                ["2026-12-05 10:00", "배달의민족", 23500],
+                ["2026-12-06 12:00", "한국전력공사", 42600],
+            ])
+            page.set_input_files("#file-input", files=[
+                {"name": "신한카드.csv", "mimeType": "text/csv", "buffer": csv_shinhan},
+                {"name": "국민카드.xlsx", "mimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "buffer": xlsx_kb},
+            ])
+            wait_sum(page, "95,900원")
+            page.wait_for_timeout(250)
+            hide_toast(page)
+
+            def multi_state():
+                return page.evaluate("""() => {
+                    const q = (s) => document.querySelector(s);
+                    const txt = (s) => q(s) ? q(s).textContent.trim() : '';
+                    return {
+                        fileName: txt('#result-file-name'),
+                        meta: txt('#result-meta'),
+                        total: txt('#sum-total'), count: txt('#sum-count'), countSub: txt('#sum-count-sub'),
+                        top: txt('#sum-topcat'), topSub: txt('#sum-topcat-sub'),
+                        taxLabel: txt('#sum-tax-label'), tax: txt('#sum-tax'),
+                        donutTotal: txt('#donut-total'),
+                        donutSegments: Array.from(document.querySelectorAll('#donut circle[data-cat]')).map(c => c.getAttribute('data-cat')),
+                        bars: Object.fromEntries(Array.from(document.querySelectorAll('#bar-list .bar-item')).map(li => [li.getAttribute('data-cat'), {
+                            amt: li.querySelector('.bar-amt') ? li.querySelector('.bar-amt').textContent.trim() : '',
+                            pct: li.querySelector('.bar-pct') ? li.querySelector('.bar-pct').textContent.trim() : '',
+                            width: li.querySelector('.bar-fill') ? li.querySelector('.bar-fill').style.width : ''
+                        }])),
+                        rows: document.querySelectorAll('#tx-body tr').length,
+                        tableCount: txt('#table-count'),
+                        sources: Array.from(document.querySelectorAll('#tx-body .tx-source')).map(td => td.innerText.trim()),
+                        merchants: Array.from(document.querySelectorAll('#tx-body .tx-merchant')).map(el => el.textContent),
+                        chips: Array.from(document.querySelectorAll('#loaded-files .file-chip')).map(li => ({
+                            id: li.getAttribute('data-file-id'),
+                            name: li.querySelector('.file-chip-name') ? li.querySelector('.file-chip-name').textContent : '',
+                            count: li.querySelector('.file-chip-count') ? li.querySelector('.file-chip-count').textContent : '',
+                            text: li.innerText.replace(/\\s+/g, ' ').trim()
+                        })),
+                        fileCount: txt('#file-count'),
+                        fileBarHidden: q('#file-bar').hidden,
+                        addBtnText: q('#add-file-btn') ? q('#add-file-btn').innerText.replace(/\\s+/g, ' ').trim() : '',
+                        toast: txt('#toast')
+                    };
+                }""")
+
+            m1 = multi_state()
+            metrics["multi_merge_2"] = m1
+            check("multi.select_two",
+                  "파일 2개 동시 선택(신한카드.csv + 국민카드.xlsx): 합산 95,900원 · 지출 5건 · 파일 2개 합산",
+                  m1["total"] == "95,900원" and m1["count"] == "5건" and m1["rows"] == 5
+                  and "총 5건" in m1["meta"] and "파일 2개 합산" in m1["meta"]
+                  and "신한카드.csv" in m1["fileName"] and "총 2개 합산" in m1["fileName"],
+                  f"{m1['fileName']} | {m1['meta']}")
+            check("multi.summary_cards",
+                  "합산 요약 카드: 총 지출 95,900원 · 최다 공과금(42,600원·44.4%) · 세무 증빙 51,800원",
+                  m1["top"] == "공과금·세금·임대" and m1["topSub"] == "42,600원 · 44.4%" and m1["tax"] == "51,800원",
+                  f"{m1['top']} {m1['topSub']} / tax {m1['tax']}")
+            check("multi.charts",
+                  "합산 차트: 도넛 95,900원([bills,food,etc,transport]) · 막대 bills 44.4% · food 30.3% · etc 15.6% · transport 9.6%",
+                  m1["donutTotal"] == "95,900원" and m1["donutSegments"] == ["bills", "food", "etc", "transport"]
+                  and m1["bars"]["bills"]["amt"] == "42,600원" and m1["bars"]["bills"]["pct"] == "44.4%" and m1["bars"]["bills"]["width"] == "44.4%"
+                  and m1["bars"]["food"]["amt"] == "29,100원" and m1["bars"]["food"]["pct"] == "30.3%"
+                  and m1["bars"]["etc"]["amt"] == "15,000원" and m1["bars"]["etc"]["pct"] == "15.6%" and m1["bars"]["etc"]["width"] == "15.6%"
+                  and m1["bars"]["transport"]["amt"] == "9,200원" and m1["bars"]["transport"]["pct"] == "9.6%",
+                  f"segs={m1['donutSegments']} · bills {m1['bars']['bills']['pct']} food {m1['bars']['food']['pct']}")
+            check("multi.chip_bar",
+                  "파일 칩 바: 2개(신한카드.csv (3건) ×, 국민카드.xlsx (2건) ×) · '+ 다른 카드사·통장 파일 추가' 버튼 노출",
+                  m1["fileBarHidden"] is False and m1["fileCount"] == "2" and len(m1["chips"]) == 2
+                  and [c["name"] for c in m1["chips"]] == ["신한카드.csv", "국민카드.xlsx"]
+                  and [c["count"] for c in m1["chips"]] == ["(3건)", "(2건)"]
+                  and "신한카드.csv (3건)" in m1["chips"][0]["text"] and "국민카드.xlsx (2건)" in m1["chips"][1]["text"]
+                  and "다른 카드사·통장 파일 추가" in m1["addBtnText"],
+                  f"{[c['text'] for c in m1['chips']]} · {m1['addBtnText']}")
+            check("multi.source_column",
+                  "표 출처 열: 앞 3행 신한카드 · 뒤 2행 국민카드",
+                  m1["sources"] == ["신한카드", "신한카드", "신한카드", "국민카드", "국민카드"]
+                  and m1["merchants"] == ["스타벅스 코리아", "카카오T 택시", "동네 철물점", "배달의민족", "한국전력공사"],
+                  str(m1["sources"]))
+            # 출처 검색 · 분류 필터도 합산 데이터 전체에 적용
+            page.fill("#search-input", "국민카드")
+            page.wait_for_timeout(120)
+            ms_s = page.evaluate("() => ({ rows: document.querySelectorAll('#tx-body tr').length, pill: document.querySelector('#table-count').textContent.trim() })")
+            check("multi.search_source", "출처 검색 '국민카드': 합산 5건 중 2행 · '표시 2 / 5건'",
+                  ms_s["rows"] == 2 and ms_s["pill"] == "표시 2 / 5건", json.dumps(ms_s, ensure_ascii=False))
+            page.fill("#search-input", "")
+            page.wait_for_timeout(100)
+            page.select_option("#filter-category", "bills")
+            page.wait_for_timeout(120)
+            ms_f = page.evaluate("() => ({ rows: document.querySelectorAll('#tx-body tr').length, pill: document.querySelector('#table-count').textContent.trim(), merchant: document.querySelector('#tx-body .tx-merchant').textContent })")
+            check("multi.filter_category", "분류 필터 '공과금·세금·임대': 합산 중 한국전력공사 1행 · '표시 1 / 5건'",
+                  ms_f["rows"] == 1 and ms_f["pill"] == "표시 1 / 5건" and ms_f["merchant"] == "한국전력공사", json.dumps(ms_f, ensure_ascii=False))
+            page.select_option("#filter-category", "all")
+            page.wait_for_timeout(100)
+
+            # M2) '+ 다른 카드사·통장 파일 추가' 버튼으로 세 번째 파일(토스뱅크.csv) 이어 붙이기
+            toss_csv = (
+                "거래일,적요,출금,입금,잔액\n"
+                "2026.12.08,넷플릭스,\"13,500\",,\"3,000,000\"\n"
+                "2026.12.09,아파트 관리비,\"210,000\",,\"2,790,000\"\n"
+                "2026.12.10,급여,,3200000,\"5,990,000\"\n"
+            ).encode("utf-8")
+            with page.expect_file_chooser() as fc:
+                page.click("#add-file-btn")
+            fc.value.set_files(files=[{"name": "토스뱅크.csv", "mimeType": "text/csv", "buffer": toss_csv}])
+            wait_sum(page, "319,400원")
+            page.wait_for_timeout(250)
+            hide_toast(page)
+            m2 = multi_state()
+            metrics["multi_append_3"] = m2
+            check("multi.append_3rd",
+                  "'+ 다른 카드사·통장 파일 추가'로 3번째 파일(토스뱅크.csv) 추가: 기존 합산 유지 + 이어 붙임 → 총 319,400원 · 지출 7건 · 입금 1건",
+                  m2["total"] == "319,400원" and m2["count"] == "7건" and m2["rows"] == 8
+                  and "파일 3개 합산" in m2["meta"] and "총 3개 합산" in m2["fileName"]
+                  and "입금 1건 별도 (3,200,000원)" in m2["countSub"],
+                  f"{m2['fileName']} | {m2['meta']} | {m2['countSub']}")
+            check("multi.append_summary",
+                  "3파일 합산 요약: 최다 공과금 252,600원(79.1%) · 세무 증빙 275,300원",
+                  m2["top"] == "공과금·세금·임대" and m2["topSub"] == "252,600원 · 79.1%" and m2["tax"] == "275,300원",
+                  f"{m2['top']} {m2['topSub']} / tax {m2['tax']}")
+            check("multi.append_charts",
+                  "3파일 합산 차트: 도넛 319,400원([bills,food,etc,telecom,transport]) · bills 79.1% · food 9.1% · etc 4.7% · telecom 4.2% · transport 2.9%",
+                  m2["donutTotal"] == "319,400원" and m2["donutSegments"] == ["bills", "food", "etc", "telecom", "transport"]
+                  and m2["bars"]["bills"]["amt"] == "252,600원" and m2["bars"]["bills"]["pct"] == "79.1%" and m2["bars"]["bills"]["width"] == "79.1%"
+                  and m2["bars"]["food"]["pct"] == "9.1%" and m2["bars"]["etc"]["pct"] == "4.7%"
+                  and m2["bars"]["telecom"]["amt"] == "13,500원" and m2["bars"]["telecom"]["pct"] == "4.2%"
+                  and m2["bars"]["transport"]["pct"] == "2.9%",
+                  f"segs={m2['donutSegments']} · bills {m2['bars']['bills']['pct']} telecom {m2['bars']['telecom']['pct']}")
+            check("multi.append_chips_sources",
+                  "칩 3개(신한 3건·국민 2건·토스 3건) · 출처 열 8행(신한3·국민2·토스3)",
+                  [c["name"] for c in m2["chips"]] == ["신한카드.csv", "국민카드.xlsx", "토스뱅크.csv"]
+                  and [c["count"] for c in m2["chips"]] == ["(3건)", "(2건)", "(3건)"]
+                  and m2["sources"] == ["신한카드", "신한카드", "신한카드", "국민카드", "국민카드", "토스뱅크", "토스뱅크", "토스뱅크"],
+                  f"chips={[c['text'] for c in m2['chips']]} · sources={m2['sources']}")
+            # 3파일 합산 CSV 내보내기
+            with page.expect_download(timeout=8000) as dl:
+                page.click("#export-btn")
+            d_m2 = dl.value
+            raw_m2 = open(d_m2.path(), "rb").read()
+            csv_m2 = raw_m2.decode("utf-8-sig")
+            lines_m2 = csv_m2.splitlines()
+            src_counts_m2 = {k: sum(1 for l in lines_m2[1:] if ("," + k + ",") in l) for k in ("신한카드", "국민카드", "토스뱅크")}
+            check("multi.export_csv",
+                  "합산 UTF-8 BOM CSV: 9열(출처) 헤더 · 9행(헤더+8) · 출처별 신한 3/국민 2/토스 3 · 급여 수입(지출제외)",
+                  raw_m2[:3] == b"\xef\xbb\xbf" and lines_m2[0] == CSV_HEADER and len(lines_m2) == 9
+                  and src_counts_m2 == {"신한카드": 3, "국민카드": 2, "토스뱅크": 3}
+                  and "2026-12-10,토스뱅크,급여,3200000,수입(지출제외),-," in csv_m2
+                  and "2026-12-09,토스뱅크,아파트 관리비,210000,공과금·세금·임대,공제 가능,관리비,N," in csv_m2,
+                  f"rows={len(lines_m2)} · {src_counts_m2}")
+            hide_toast(page)
+            page.evaluate("() => document.querySelector('#result').scrollIntoView({block:'start'})")
+            page.wait_for_timeout(150)
+            page.screenshot(path=os.path.join(PREVIEWS, "multi_files_result.png"))
+            page.locator("#result").screenshot(path=os.path.join(PREVIEWS, "multi_files_result_full.png"))
+
+            # M3) 파일 칩 제거: 국민카드.xlsx × → 합계·차트·출처 재계산
+            page.locator('#loaded-files .file-chip', has_text='국민카드.xlsx').locator('.file-chip-remove').click()
+            wait_sum(page, "253,300원")
+            page.wait_for_timeout(200)
+            m3 = multi_state()
+            metrics["multi_remove_kb"] = m3
+            check("multi.remove_chip",
+                  "칩 '국민카드.xlsx ×' 제거: 합산 재계산 → 총 253,300원 · 지출 5건 · 입금 1건 · 칩 2개(신한·토스)",
+                  m3["total"] == "253,300원" and m3["count"] == "5건" and m3["rows"] == 6
+                  and [c["name"] for c in m3["chips"]] == ["신한카드.csv", "토스뱅크.csv"]
+                  and m3["sources"] == ["신한카드", "신한카드", "신한카드", "토스뱅크", "토스뱅크", "토스뱅크"]
+                  and "국민카드.xlsx" in m3["toast"] and "빼고" in m3["toast"],
+                  f"{m3['total']} · chips={[c['name'] for c in m3['chips']]} · toast={m3['toast']}")
+            check("multi.remove_totals",
+                  "제거 후 요약: 최다 공과금 210,000원(82.9%) · 세무 증빙 232,700원 · 도넛 253,300원",
+                  m3["top"] == "공과금·세금·임대" and m3["topSub"] == "210,000원 · 82.9%" and m3["tax"] == "232,700원"
+                  and m3["donutTotal"] == "253,300원" and m3["donutSegments"] == ["bills", "etc", "telecom", "transport", "food"],
+                  f"{m3['top']} {m3['topSub']} / tax {m3['tax']} / {m3['donutSegments']}")
+            check("multi.remove_charts",
+                  "제거 후 막대 차트: bills 82.9% · etc 5.9% · telecom 5.3% · transport 3.6% · food 2.2%",
+                  m3["bars"]["bills"]["amt"] == "210,000원" and m3["bars"]["bills"]["pct"] == "82.9%" and m3["bars"]["bills"]["width"] == "82.9%"
+                  and m3["bars"]["etc"]["pct"] == "5.9%" and m3["bars"]["telecom"]["pct"] == "5.3%"
+                  and m3["bars"]["transport"]["pct"] == "3.6%" and m3["bars"]["food"]["pct"] == "2.2%",
+                  f"bills {m3['bars']['bills']['pct']} etc {m3['bars']['etc']['pct']} food {m3['bars']['food']['pct']}")
+            with page.expect_download(timeout=8000) as dl:
+                page.click("#export-btn")
+            d_m3 = dl.value
+            csv_m3 = open(d_m3.path(), "rb").read().decode("utf-8-sig")
+            lines_m3 = csv_m3.splitlines()
+            check("multi.remove_export",
+                  "제거 후 CSV: 7행(헤더+6) · '국민카드' 0건 · 출처 신한 3/토스 3",
+                  lines_m3[0] == CSV_HEADER and len(lines_m3) == 7
+                  and ",국민카드," not in csv_m3
+                  and sum(1 for l in lines_m3[1:] if ",신한카드," in l) == 3
+                  and sum(1 for l in lines_m3[1:] if ",토스뱅크," in l) == 3,
+                  f"rows={len(lines_m3)}")
+            hide_toast(page)
+
+            # M4) 토스뱅크 제거 → 단일 파일(신한카드.csv) 상태 복원 · 마지막 칩 제거 → 결과 숨김
+            page.locator('#loaded-files .file-chip', has_text='토스뱅크.csv').locator('.file-chip-remove').click()
+            wait_sum(page, "29,800원")
+            page.wait_for_timeout(200)
+            m4 = multi_state()
+            metrics["multi_remove_toss"] = m4
+            check("multi.back_to_single",
+                  "토스뱅크 칩 제거 → 단일 파일 복원: 총 29,800원 · 3건 · 파일명 '신한카드.csv' · 단일 파일 메타",
+                  m4["total"] == "29,800원" and m4["count"] == "3건" and m4["rows"] == 3
+                  and m4["fileName"] == "신한카드.csv"
+                  and "컬럼 자동 인식 (날짜=이용일자 · 가맹점=가맹점명 · 금액=이용금액)" in m4["meta"]
+                  and "파일 2개" not in m4["meta"]
+                  and len(m4["chips"]) == 1 and m4["chips"][0]["name"] == "신한카드.csv"
+                  and m4["sources"] == ["신한카드", "신한카드", "신한카드"]
+                  and m4["top"] == "기타·미분류" and m4["topSub"] == "15,000원 · 50.3%" and m4["tax"] == "9,200원",
+                  f"{m4['fileName']} | {m4['meta']} | {m4['topSub']}")
+            page.locator('#loaded-files .file-chip', has_text='신한카드.csv').locator('.file-chip-remove').click()
+            page.wait_for_timeout(200)
+            m4_empty = page.evaluate("""() => ({
+                resultHidden: document.querySelector('#result').hidden,
+                files: window.SpendClassifier.getState().files.length,
+                txs: window.SpendClassifier.getState().txs.length,
+                chips: document.querySelectorAll('#loaded-files .file-chip').length,
+                fileBarHidden: document.querySelector('#file-bar').hidden,
+                toast: document.querySelector('#toast').textContent.trim()
+            })""")
+            check("multi.remove_all",
+                  "마지막 파일 칩까지 제거 → 결과 숨김 · 파일/거래 0건 · 칩 바 숨김 · 안내 토스트",
+                  m4_empty["resultHidden"] is True and m4_empty["files"] == 0 and m4_empty["txs"] == 0
+                  and m4_empty["chips"] == 0 and m4_empty["fileBarHidden"] is True
+                  and "모두 제거" in m4_empty["toast"],
+                  json.dumps(m4_empty, ensure_ascii=False))
+
+            # M5) 드래그 앤 드롭 다중 파일: 드롭존 2개 동시 드롭 + 결과 영역에 추가 드롭(이어 붙이기)
+            page.evaluate("""() => {
+                const dt = new DataTransfer();
+                dt.items.add(new File(["거래일시,가맹점,승인금액\\n2026-12-01,스타벅스 코리아,5600\\n"], '삼성카드.csv', { type: 'text/csv' }));
+                dt.items.add(new File(["거래일시,가맹점,승인금액\\n2026-12-02,다이소,8000\\n"], '현대카드.csv', { type: 'text/csv' }));
+                const dz = document.querySelector('#dropzone');
+                dz.dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true }));
+            }""")
+            wait_sum(page, "13,600원")
+            page.wait_for_timeout(250)
+            hide_toast(page)
+            m5 = multi_state()
+            check("multi.drop_two",
+                  "드롭존에 2개 CSV 동시 드롭(삼성카드.csv + 현대카드.csv) → 합산 13,600원 · 2행 · 출처 [삼성카드, 현대카드]",
+                  m5["total"] == "13,600원" and m5["rows"] == 2
+                  and m5["sources"] == ["삼성카드", "현대카드"]
+                  and [c["name"] for c in m5["chips"]] == ["삼성카드.csv", "현대카드.csv"],
+                  f"{m5['total']} · {m5['sources']} · {[c['name'] for c in m5['chips']]}")
+            page.evaluate("""() => {
+                const dt = new DataTransfer();
+                dt.items.add(new File(["거래일시,가맹점,승인금액\\n2026-12-03,한국전력공사,42600\\n"], '카카오뱅크.csv', { type: 'text/csv' }));
+                const res = document.querySelector('#result');
+                res.dispatchEvent(new DragEvent('dragover', { dataTransfer: dt, bubbles: true, cancelable: true }));
+                res.dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true }));
+            }""")
+            wait_sum(page, "56,200원")
+            page.wait_for_timeout(250)
+            hide_toast(page)
+            m5b = multi_state()
+            check("multi.drop_append_result",
+                  "결과 영역에 카카오뱅크.csv 드롭 → 기존 합산에 이어 붙임(56,200원 · 3행 · 칩 3개 · 드래그오버 클래스 해제)",
+                  m5b["total"] == "56,200원" and m5b["rows"] == 3
+                  and m5b["sources"] == ["삼성카드", "현대카드", "카카오뱅크"]
+                  and [c["name"] for c in m5b["chips"]] == ["삼성카드.csv", "현대카드.csv", "카카오뱅크.csv"]
+                  and page.evaluate("() => !document.querySelector('#result').classList.contains('dragover')"),
+                  f"{m5b['total']} · {m5b['sources']} · {[c['name'] for c in m5b['chips']]}")
+            page.click("#reset-btn")
+            page.wait_for_timeout(120)
 
             # 샘플 다시 로드 후 슬롯/전체 스크린샷
             page.click("#sample-btn")
@@ -1424,6 +1985,7 @@ def main():
                   f"{os.path.getsize(os.path.join(PREVIEWS, 'og.png')) if og_ok else 0} bytes")
             for f in ["landing.png", "landing_full.png", "result.png", "result_full.png", "breakdown.png", "table.png",
                       "household.png", "result_household.png", "slots_active.png", "slots_section.png",
+                      "multi_files_result.png", "multi_files_result_full.png",
                       "mobile_landing.png", "mobile_result.png", "mobile_full.png", "full_result_page.png"]:
                 fp = os.path.join(PREVIEWS, f)
                 check(f"preview.{f}", f"스크린샷 previews/{f} 저장", os.path.exists(fp) and os.path.getsize(fp) > 5000,

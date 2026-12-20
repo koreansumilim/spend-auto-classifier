@@ -2,12 +2,12 @@
   "project": "projects/spend-auto-classifier",
   "title": "카드·통장 내역 1초 자동 분류기",
   "standard_date": "2026-12-20",
-  "started_at": "2026-12-20T18:00:11+09:00",
-  "finished_at": "2026-12-20T18:00:23+09:00",
-  "base_url": "http://127.0.0.1:58185/",
+  "started_at": "2026-12-20T18:16:19+09:00",
+  "finished_at": "2026-12-20T18:16:34+09:00",
+  "base_url": "http://127.0.0.1:52723/",
   "summary": {
-    "total": 108,
-    "passed": 108,
+    "total": 133,
+    "passed": 133,
     "failed": 0
   },
   "checks": [
@@ -15,7 +15,7 @@
       "id": "server.serves",
       "name": "로컬 HTTP 서버가 index.html 서빙",
       "ok": true,
-      "detail": "http://127.0.0.1:58185/"
+      "detail": "http://127.0.0.1:52723/"
     },
     {
       "id": "config.aiFinder_active",
@@ -24,10 +24,10 @@
       "detail": "aiFinderBanner → ai-income-finder"
     },
     {
-      "id": "config.coupang_placeholder",
-      "name": "config.js coupangActive:false 플레이스홀더 + 공식 대가성 문구·url 준비",
+      "id": "config.coupang_active",
+      "name": "config.js coupangActive:true + 1팀 전달 실제 상품명·단축 링크·공식 대가성 문구",
       "ok": true,
-      "detail": "coupangActive:false + 대가성 문구 포함"
+      "detail": "coupangActive:true + 실제 상품 링크"
     },
     {
       "id": "config.adsense_ready",
@@ -69,19 +69,19 @@
       "id": "seo.description",
       "name": "meta description 80~200자 · 핵심 키워드 포함",
       "ok": true,
-      "detail": "131자"
+      "detail": "152자"
     },
     {
       "id": "seo.keywords",
       "name": "meta keywords에 주요 검색어 포함",
       "ok": true,
-      "detail": "카드 내역 분류, 통장 내역 정리, 가계부 자동 분류, 사업자 경비 분류, 프리랜서 세무 정리, 경비 증빙 "
+      "detail": "카드 내역 분류, 통장 내역 정리, 카드 내역 합산, 여러 카드사 합산, 가계부 자동 분류, 사업자 경비 분"
     },
     {
       "id": "seo.og",
       "name": "OG(type·title·description·image·locale·url) + Twitter 카드 + canonical",
       "ok": true,
-      "detail": "카드·통장 내역 1초 자동 분류기 | 세금·가계부 무료 / https://koreansumilim.github.io/spend-auto-classifier/previews/og.png"
+      "detail": "카드·통장 내역 1초 자동 분류기 | 여러 카드사 파일 / https://koreansumilim.github.io/spend-auto-classifier/previews/og.png"
     },
     {
       "id": "seo.viewport",
@@ -97,15 +97,15 @@
     },
     {
       "id": "seo.jsonld",
-      "name": "JSON-LD FAQPage 8문항 + Question/Answer 유효 + WebApplication(url)",
+      "name": "JSON-LD FAQPage 9문항 + Question/Answer 유효 + WebApplication(url)",
       "ok": true,
-      "detail": "FAQ 8문항 · LD 2개"
+      "detail": "FAQ 9문항 · LD 2개"
     },
     {
       "id": "seo.faq_match",
-      "name": "화면 FAQ(details) 8문항 질문 == JSON-LD 질문",
+      "name": "화면 FAQ(details) 9문항 질문 == JSON-LD 질문 (다중 파일 합산 FAQ 포함)",
       "ok": true,
-      "detail": "화면 8 / LD 8"
+      "detail": "화면 9 / LD 9"
     },
     {
       "id": "privacy.banner",
@@ -115,9 +115,15 @@
     },
     {
       "id": "privacy.chips",
-      "name": "지원 형식·은행/카드 칩 8종 + '서버 전송 없음' 칩",
+      "name": "지원 형식·은행/카드 칩 9종(여러 파일 합산 포함) + '서버 전송 없음' 칩",
       "ok": true,
-      "detail": "신한카드, 국민카드, 삼성카드, 현대카드, 토스뱅크, 카카오뱅크, CSV · TSV · XLSX, 서버 전송 없음"
+      "detail": "신한카드, 국민카드, 삼성카드, 현대카드, 토스뱅크, 카카오뱅크, CSV · TSV · XLSX, 여러 파일 합산, 서버 전송 없음"
+    },
+    {
+      "id": "copy.multi_file",
+      "name": "히어로·드롭존 문구에 '여러 카드사·통장 파일 한꺼번에 취합' 강조 + 개인정보 문구 유지",
+      "ok": true,
+      "detail": "CSV·엑셀 파일을 올리면 가맹점 이름을 읽고 식비·교통·통신·쇼핑·접대·공과금으로 알아서 나눠요. 여러 카드사·통장 파일을 "
     },
     {
       "id": "content.categories",
@@ -139,9 +145,9 @@
     },
     {
       "id": "initial.ids",
-      "name": "필수 DOM id 33개 모두 존재 · 파일 입력 accept · 드롭존 role/tabindex",
+      "name": "필수 DOM id 37개 모두 존재 · 파일 입력 accept/multiple · 드롭존 role/tabindex · 파일 칩 바 초기 숨김",
       "ok": true,
-      "detail": "ids OK"
+      "detail": "ids OK · headers ['날짜', '출처', '가맹점 · 적요', '금액', '자동 분류 근거', '분류 (수정 가능)', '세무 힌트']"
     },
     {
       "id": "slots.ai_active",
@@ -150,10 +156,10 @@
       "detail": "가계부 정리 끝났다면, 월 50만 원 AI 부수익 루트 1 · https://koreansumilim.github.io/ai-income-finder/"
     },
     {
-      "id": "slots.coupang_off",
-      "name": "쿠팡 파트너스 슬롯 기본 숨김(data-slot-state=off, coupangActive:false)",
+      "id": "slots.coupang_active",
+      "name": "쿠팡 파트너스 슬롯 활성: 실제 상품명·단축 링크(_blank/sponsored)·공식 대가성 문구",
       "ok": true,
-      "detail": "coupang slot off"
+      "detail": "한 권으로 끝내는 개인사업자 절세 공부 (2025 개정판) · https://link.coupang.com/a/jDi9f0X2Ci"
     },
     {
       "id": "slots.adsense_container",
@@ -241,9 +247,15 @@
     },
     {
       "id": "logic.csv_serialize",
-      "name": "toCSV: 8열 헤더 · 26행(헤더+25) · 입금은 '수입(지출제외)'·힌트 '-'",
+      "name": "toCSV: 9열 헤더(출처 포함) · 26행(헤더+25) · 입금은 '수입(지출제외)'·힌트 '-'",
       "ok": true,
-      "detail": "2026-12-08,급여,3200000,수입(지출제외),-,,N,"
+      "detail": "2026-12-08,,급여,3200000,수입(지출제외),-,,N,"
+    },
+    {
+      "id": "logic.sourcefile",
+      "name": "buildTransactions sourceFile · toCSV 출처 열 · deriveSourceLabel 확장자 제거",
+      "ok": true,
+      "detail": "{\"source\": \"신한카드\", \"header\": \"날짜,출처,가맹점,금액(원),분류,세무 힌트,매칭 키워드,직접 수정,메모\", \"row\": \"2026-12-01,신한카드,스타벅스 코리아,5600,식비·카페,주의,스타벅스,N,\", \"label\": \"국민카드\", \"label2\": \"거래내역\"}"
     },
     {
       "id": "logic.export_filename",
@@ -256,6 +268,12 @@
       "name": "샘플 로드: 결과 표시 · 파일명 · 컬럼 자동 인식 요약",
       "ok": true,
       "detail": "총 25건 · 지출 24건 · 입금 1건 · 컬럼 자동 인식 (날짜=거래일시 · 가맹점=적요 · 금액=출금 · 입금=입금)"
+    },
+    {
+      "id": "sample.source_filebar",
+      "name": "샘플 25행 출처 열='예시 내역' · 파일 칩 1개('예시 내역 (25건)') · '+ 파일 추가' 버튼 노출",
+      "ok": true,
+      "detail": "sources=['예시 내역'] · chips=[{'name': '예시 내역 (카카오뱅크·카드 혼합 25건)', 'count': '(25건)', 'text': '예시 내역 (카카오뱅크·카드 혼합 25건) (25건) ×'}]"
     },
     {
       "id": "sample.summary",
@@ -367,9 +385,9 @@
     },
     {
       "id": "mode.household_taxcol_hidden",
-      "name": "생활 가계부 모드: 표의 세무 힌트 열 숨김(헤더·셀 display none, 보이는 셀 5개)",
+      "name": "생활 가계부 모드: 표의 세무 힌트 열 숨김(헤더·셀 display none, 출처 열 포함 7셀 중 보이는 셀 6개)",
       "ok": true,
-      "detail": "th=none td=none visible=5"
+      "detail": "th=none td=none visible=6"
     },
     {
       "id": "mode.household_card",
@@ -433,21 +451,21 @@
     },
     {
       "id": "export.header",
-      "name": "CSV 헤더 8열: 날짜,가맹점,금액(원),분류,세무 힌트,매칭 키워드,직접 수정,메모",
+      "name": "CSV 헤더 9열: 날짜,출처,가맹점,금액(원),분류,세무 힌트,매칭 키워드,직접 수정,메모",
       "ok": true,
-      "detail": "날짜,가맹점,금액(원),분류,세무 힌트,매칭 키워드,직접 수정,메모"
+      "detail": "날짜,출처,가맹점,금액(원),분류,세무 힌트,매칭 키워드,직접 수정,메모"
     },
     {
       "id": "export.rows",
-      "name": "CSV 26행(헤더+25) · 스타벅스 식비·주의·매칭 키워드 · 급여 수입(지출제외) · 철물점 기타·확인 필요",
+      "name": "CSV 26행(헤더+25) · 출처='예시 내역' · 스타벅스 식비·주의·매칭 키워드 · 급여 수입(지출제외) · 철물점 기타·확인 필요",
       "ok": true,
       "detail": "26행"
     },
     {
       "id": "upload.csv_utf8",
-      "name": "UTF-8 카드 CSV(이용일자/가맹점명/이용금액/결제방법) 업로드 → 3행 · 29,800원 · 자동 매핑",
+      "name": "UTF-8 카드 CSV(이용일자/가맹점명/이용금액/결제방법) 업로드 → 3행 · 29,800원 · 자동 매핑 · 출처='신한카드_12월'",
       "ok": true,
-      "detail": "29,800원 · 총 3건 · 지출 3건 · 입금 0건 · 컬럼 자동 인식 (날짜=이용일자 · 가맹점=가맹점명 · 금액=이용금"
+      "detail": "29,800원 · 총 3건 · 지출 3건 · 입금 0건 · 컬럼 자동 인식 (날짜=이용일자 · 가맹점=가맹점명 · 금액=이용금 · chips ['신한카드_12월.csv (3건) ×']"
     },
     {
       "id": "upload.csv_euckr",
@@ -463,7 +481,7 @@
     },
     {
       "id": "paste.tsv",
-      "name": "엑셀 복사 표(TSV, 날짜/사용처/승인금액) 붙여넣기 → 3행 · 58,400원 · 식비/통신/쇼핑 분류",
+      "name": "엑셀 복사 표(TSV, 날짜/사용처/승인금액) 붙여넣기 → 3행 · 58,400원 · 식비/통신/쇼핑 분류 · 출처='엑셀 붙여넣기'",
       "ok": true,
       "detail": "58,400원 · ['food', 'telecom', 'supplies'] · ['저녁', '구독', '생필품']"
     },
@@ -499,9 +517,129 @@
     },
     {
       "id": "reset.clear",
-      "name": "처음부터 다시: 결과·매핑 숨김 · 상태/배열 비움 · 파일 입력 초기화 · 안내 토스트",
+      "name": "처음부터 다시: 결과·매핑 숨김 · 합산 파일/칩/상태 비움 · 파일 입력 초기화 · 안내 토스트",
       "ok": true,
-      "detail": "{\"resultHidden\": true, \"mappingHidden\": true, \"pasteHidden\": true, \"txCount\": 0, \"gridNull\": true, \"fileValue\": \"\", \"toa"
+      "detail": "{\"resultHidden\": true, \"mappingHidden\": true, \"pasteHidden\": true, \"txCount\": 0, \"filesCount\": 0, \"pendingCount\": 0, \"chips\": 0, \"fileBarHidden\": true, \"gridNul"
+    },
+    {
+      "id": "multi.select_two",
+      "name": "파일 2개 동시 선택(신한카드.csv + 국민카드.xlsx): 합산 95,900원 · 지출 5건 · 파일 2개 합산",
+      "ok": true,
+      "detail": "신한카드.csv 외 1개 파일 (총 2개 합산) | 총 5건 · 지출 5건 · 입금 0건 · 파일 2개 합산 · 컬럼 자동 인식"
+    },
+    {
+      "id": "multi.summary_cards",
+      "name": "합산 요약 카드: 총 지출 95,900원 · 최다 공과금(42,600원·44.4%) · 세무 증빙 51,800원",
+      "ok": true,
+      "detail": "공과금·세금·임대 42,600원 · 44.4% / tax 51,800원"
+    },
+    {
+      "id": "multi.charts",
+      "name": "합산 차트: 도넛 95,900원([bills,food,etc,transport]) · 막대 bills 44.4% · food 30.3% · etc 15.6% · transport 9.6%",
+      "ok": true,
+      "detail": "segs=['bills', 'food', 'etc', 'transport'] · bills 44.4% food 30.3%"
+    },
+    {
+      "id": "multi.chip_bar",
+      "name": "파일 칩 바: 2개(신한카드.csv (3건) ×, 국민카드.xlsx (2건) ×) · '+ 다른 카드사·통장 파일 추가' 버튼 노출",
+      "ok": true,
+      "detail": "['신한카드.csv (3건) ×', '국민카드.xlsx (2건) ×'] · + 다른 카드사·통장 파일 추가"
+    },
+    {
+      "id": "multi.source_column",
+      "name": "표 출처 열: 앞 3행 신한카드 · 뒤 2행 국민카드",
+      "ok": true,
+      "detail": "['신한카드', '신한카드', '신한카드', '국민카드', '국민카드']"
+    },
+    {
+      "id": "multi.search_source",
+      "name": "출처 검색 '국민카드': 합산 5건 중 2행 · '표시 2 / 5건'",
+      "ok": true,
+      "detail": "{\"rows\": 2, \"pill\": \"표시 2 / 5건\"}"
+    },
+    {
+      "id": "multi.filter_category",
+      "name": "분류 필터 '공과금·세금·임대': 합산 중 한국전력공사 1행 · '표시 1 / 5건'",
+      "ok": true,
+      "detail": "{\"rows\": 1, \"pill\": \"표시 1 / 5건\", \"merchant\": \"한국전력공사\"}"
+    },
+    {
+      "id": "multi.append_3rd",
+      "name": "'+ 다른 카드사·통장 파일 추가'로 3번째 파일(토스뱅크.csv) 추가: 기존 합산 유지 + 이어 붙임 → 총 319,400원 · 지출 7건 · 입금 1건",
+      "ok": true,
+      "detail": "신한카드.csv 외 2개 파일 (총 3개 합산) | 총 8건 · 지출 7건 · 입금 1건 · 파일 3개 합산 · 컬럼 자동 인식 | 입금 1건 별도 (3,200,000원)"
+    },
+    {
+      "id": "multi.append_summary",
+      "name": "3파일 합산 요약: 최다 공과금 252,600원(79.1%) · 세무 증빙 275,300원",
+      "ok": true,
+      "detail": "공과금·세금·임대 252,600원 · 79.1% / tax 275,300원"
+    },
+    {
+      "id": "multi.append_charts",
+      "name": "3파일 합산 차트: 도넛 319,400원([bills,food,etc,telecom,transport]) · bills 79.1% · food 9.1% · etc 4.7% · telecom 4.2% · transport 2.9%",
+      "ok": true,
+      "detail": "segs=['bills', 'food', 'etc', 'telecom', 'transport'] · bills 79.1% telecom 4.2%"
+    },
+    {
+      "id": "multi.append_chips_sources",
+      "name": "칩 3개(신한 3건·국민 2건·토스 3건) · 출처 열 8행(신한3·국민2·토스3)",
+      "ok": true,
+      "detail": "chips=['신한카드.csv (3건) ×', '국민카드.xlsx (2건) ×', '토스뱅크.csv (3건) ×'] · sources=['신한카드', '신한카드', '신한카드', '국민카드', '국민카드', '토스뱅크', '토스뱅크', '토스뱅크']"
+    },
+    {
+      "id": "multi.export_csv",
+      "name": "합산 UTF-8 BOM CSV: 9열(출처) 헤더 · 9행(헤더+8) · 출처별 신한 3/국민 2/토스 3 · 급여 수입(지출제외)",
+      "ok": true,
+      "detail": "rows=9 · {'신한카드': 3, '국민카드': 2, '토스뱅크': 3}"
+    },
+    {
+      "id": "multi.remove_chip",
+      "name": "칩 '국민카드.xlsx ×' 제거: 합산 재계산 → 총 253,300원 · 지출 5건 · 입금 1건 · 칩 2개(신한·토스)",
+      "ok": true,
+      "detail": "253,300원 · chips=['신한카드.csv', '토스뱅크.csv'] · toast=국민카드.xlsx 파일을 빼고 합계를 다시 계산했어요"
+    },
+    {
+      "id": "multi.remove_totals",
+      "name": "제거 후 요약: 최다 공과금 210,000원(82.9%) · 세무 증빙 232,700원 · 도넛 253,300원",
+      "ok": true,
+      "detail": "공과금·세금·임대 210,000원 · 82.9% / tax 232,700원 / ['bills', 'etc', 'telecom', 'transport', 'food']"
+    },
+    {
+      "id": "multi.remove_charts",
+      "name": "제거 후 막대 차트: bills 82.9% · etc 5.9% · telecom 5.3% · transport 3.6% · food 2.2%",
+      "ok": true,
+      "detail": "bills 82.9% etc 5.9% food 2.2%"
+    },
+    {
+      "id": "multi.remove_export",
+      "name": "제거 후 CSV: 7행(헤더+6) · '국민카드' 0건 · 출처 신한 3/토스 3",
+      "ok": true,
+      "detail": "rows=7"
+    },
+    {
+      "id": "multi.back_to_single",
+      "name": "토스뱅크 칩 제거 → 단일 파일 복원: 총 29,800원 · 3건 · 파일명 '신한카드.csv' · 단일 파일 메타",
+      "ok": true,
+      "detail": "신한카드.csv | 총 3건 · 지출 3건 · 입금 0건 · 컬럼 자동 인식 (날짜=이용일자 · 가맹점=가맹점명 · 금액=이용금액) | 15,000원 · 50.3%"
+    },
+    {
+      "id": "multi.remove_all",
+      "name": "마지막 파일 칩까지 제거 → 결과 숨김 · 파일/거래 0건 · 칩 바 숨김 · 안내 토스트",
+      "ok": true,
+      "detail": "{\"resultHidden\": true, \"files\": 0, \"txs\": 0, \"chips\": 0, \"fileBarHidden\": true, \"toast\": \"불러온 파일을 모두 제거했어요. 브라우저 메모리에서도 사라졌습니다.\"}"
+    },
+    {
+      "id": "multi.drop_two",
+      "name": "드롭존에 2개 CSV 동시 드롭(삼성카드.csv + 현대카드.csv) → 합산 13,600원 · 2행 · 출처 [삼성카드, 현대카드]",
+      "ok": true,
+      "detail": "13,600원 · ['삼성카드', '현대카드'] · ['삼성카드.csv', '현대카드.csv']"
+    },
+    {
+      "id": "multi.drop_append_result",
+      "name": "결과 영역에 카카오뱅크.csv 드롭 → 기존 합산에 이어 붙임(56,200원 · 3행 · 칩 3개 · 드래그오버 클래스 해제)",
+      "ok": true,
+      "detail": "56,200원 · ['삼성카드', '현대카드', '카카오뱅크'] · ['삼성카드.csv', '현대카드.csv', '카카오뱅크.csv']"
     },
     {
       "id": "slots.ai_visible_in_result",
@@ -555,85 +693,97 @@
       "id": "preview.landing.png",
       "name": "스크린샷 previews/landing.png 저장",
       "ok": true,
-      "detail": "222314 bytes"
+      "detail": "231722 bytes"
     },
     {
       "id": "preview.landing_full.png",
       "name": "스크린샷 previews/landing_full.png 저장",
       "ok": true,
-      "detail": "571873 bytes"
+      "detail": "690000 bytes"
     },
     {
       "id": "preview.result.png",
       "name": "스크린샷 previews/result.png 저장",
       "ok": true,
-      "detail": "130426 bytes"
+      "detail": "126125 bytes"
     },
     {
       "id": "preview.result_full.png",
       "name": "스크린샷 previews/result_full.png 저장",
       "ok": true,
-      "detail": "335060 bytes"
+      "detail": "379950 bytes"
     },
     {
       "id": "preview.breakdown.png",
       "name": "스크린샷 previews/breakdown.png 저장",
       "ok": true,
-      "detail": "43113 bytes"
+      "detail": "43142 bytes"
     },
     {
       "id": "preview.table.png",
       "name": "스크린샷 previews/table.png 저장",
       "ok": true,
-      "detail": "246293 bytes"
+      "detail": "277304 bytes"
     },
     {
       "id": "preview.household.png",
       "name": "스크린샷 previews/household.png 저장",
       "ok": true,
-      "detail": "128512 bytes"
+      "detail": "124900 bytes"
     },
     {
       "id": "preview.result_household.png",
       "name": "스크린샷 previews/result_household.png 저장",
       "ok": true,
-      "detail": "49340 bytes"
+      "detail": "49372 bytes"
     },
     {
       "id": "preview.slots_active.png",
       "name": "스크린샷 previews/slots_active.png 저장",
       "ok": true,
-      "detail": "189927 bytes"
+      "detail": "226073 bytes"
     },
     {
       "id": "preview.slots_section.png",
       "name": "스크린샷 previews/slots_section.png 저장",
       "ok": true,
-      "detail": "70885 bytes"
+      "detail": "147131 bytes"
+    },
+    {
+      "id": "preview.multi_files_result.png",
+      "name": "스크린샷 previews/multi_files_result.png 저장",
+      "ok": true,
+      "detail": "132414 bytes"
+    },
+    {
+      "id": "preview.multi_files_result_full.png",
+      "name": "스크린샷 previews/multi_files_result_full.png 저장",
+      "ok": true,
+      "detail": "208214 bytes"
     },
     {
       "id": "preview.mobile_landing.png",
       "name": "스크린샷 previews/mobile_landing.png 저장",
       "ok": true,
-      "detail": "365847 bytes"
+      "detail": "385317 bytes"
     },
     {
       "id": "preview.mobile_result.png",
       "name": "스크린샷 previews/mobile_result.png 저장",
       "ok": true,
-      "detail": "151752 bytes"
+      "detail": "161006 bytes"
     },
     {
       "id": "preview.mobile_full.png",
       "name": "스크린샷 previews/mobile_full.png 저장",
       "ok": true,
-      "detail": "2230015 bytes"
+      "detail": "2630979 bytes"
     },
     {
       "id": "preview.full_result_page.png",
       "name": "스크린샷 previews/full_result_page.png 저장",
       "ok": true,
-      "detail": "919876 bytes"
+      "detail": "1083952 bytes"
     },
     {
       "id": "console.errors0",
@@ -664,12 +814,12 @@
     "seo": {
       "lang": "ko",
       "title": "카드·통장 내역 1초 자동 분류기 | 세금·가계부 무료 정리",
-      "desc": "카드·통장 내역 CSV·엑셀 파일을 올리면 1초 만에 식비·교통·통신·쇼핑·접대·공과금으로 자동 분류! 프리랜서·사업자 세무 경비 모드와 생활 가계부 모드, UTF-8 BOM CSV 내보내기까지 100% 브라우저에서 무료로 정리하세요.",
-      "keywords": "카드 내역 분류, 통장 내역 정리, 가계부 자동 분류, 사업자 경비 분류, 프리랜서 세무 정리, 경비 증빙 정리, 카드 명세서 엑셀, CSV 자동 분류, 통장 거래내역 분류, 1초 자동 분류기, 가계부 CSV, 무료 가계부",
+      "desc": "카드·통장 내역 CSV·엑셀 파일을 여러 카드사·통장별로 한꺼번에 올려 하나로 합산하고 1초 만에 식비·교통·통신·쇼핑·접대·공과금으로 자동 분류! 세무 경비 모드·생활 가계부 모드, 출처 포함 UTF-8 BOM CSV 내보내기까지 100% 브라우저에서 무료로 정리하세요.",
+      "keywords": "카드 내역 분류, 통장 내역 정리, 카드 내역 합산, 여러 카드사 합산, 가계부 자동 분류, 사업자 경비 분류, 프리랜서 세무 정리, 경비 증빙 정리, 카드 명세서 엑셀, CSV 자동 분류, 통장 거래내역 분류, 1초 자동 분류기, 가계부 CSV, 무료 가계부",
       "canonical": "https://koreansumilim.github.io/spend-auto-classifier/",
       "ogType": "website",
-      "ogTitle": "카드·통장 내역 1초 자동 분류기 | 세금·가계부 무료 정리",
-      "ogDesc": "카드·통장 CSV·엑셀 파일을 올리면 1초 만에 7개 카테고리로 자동 분류. 세무 경비 모드·생활 가계부 모드·UTF-8 BOM CSV 내보내기. 파일은 서버로 전송되지 않아요.",
+      "ogTitle": "카드·통장 내역 1초 자동 분류기 | 여러 카드사 파일 합산·세금·가계부 무료 정리",
+      "ogDesc": "신한·국민 등 여러 카드사·통장 CSV·엑셀 파일을 한꺼번에 올려 하나로 합산하고 1초 만에 7개 카테고리로 자동 분류. 세무 경비 모드·생활 가계부 모드·출처 포함 UTF-8 BOM CSV 내보내기. 파일은 서버로 전송되지 않아요.",
       "ogImage": "https://koreansumilim.github.io/spend-auto-classifier/previews/og.png",
       "ogLocale": "ko_KR",
       "ogUrl": "https://koreansumilim.github.io/spend-auto-classifier/",
@@ -677,11 +827,12 @@
       "twTitle": "카드·통장 내역 1초 자동 분류기",
       "viewport": "width=device-width, initial-scale=1, viewport-fit=cover",
       "h1": "카드·통장 내역, 1초 만에 자동 분류 끝.",
-      "faqCount": 8,
+      "faqCount": 9,
       "faqValid": true,
       "faqQuestions": [
         "내역 파일이 서버로 전송되나요?",
         "어떤 파일 형식을 지원하나요?",
+        "여러 카드사·통장 파일을 한꺼번에 올려도 되나요?",
         "엑셀에서 복사한 내용을 그대로 붙여넣어도 되나요?",
         "분류 기준은 무엇인가요?",
         "세무 경비 모드와 생활 가계부 모드는 무엇이 다른가요?",
@@ -692,10 +843,11 @@
       "appLd": true,
       "appLdUrl": "https://koreansumilim.github.io/spend-auto-classifier/",
       "ldCount": 2,
-      "faqDetails": 8,
+      "faqDetails": 9,
       "faqSummaryTexts": [
         "내역 파일이 서버로 전송되나요?",
         "어떤 파일 형식을 지원하나요?",
+        "여러 카드사·통장 파일을 한꺼번에 올려도 되나요?",
         "엑셀에서 복사한 내용을 그대로 붙여넣어도 되나요?",
         "분류 기준은 무엇인가요?",
         "세무 경비 모드와 생활 가계부 모드는 무엇이 다른가요?",
@@ -703,9 +855,12 @@
         "입금·이체 내역도 분류되나요?",
         "분류 결과를 세금 신고에 그대로 써도 되나요?"
       ],
-      "bodyText": "분류기로 바로가기\n내역분류기\n자동 분류\n사용법\n분류 기준\nFAQ\n100% 브라우저 처리 · 무료\n\n카드·통장 내역 · 세금·가계부 정리\n\n카드·통장 내역,\n1초 만에 자동 분류 끝.\n\nCSV·엑셀 파일을 올리면 가맹점 이름을 읽고 식비·교통·통신·쇼핑·접대·공과금으로 알아서 나눠요. 프리랜서·사업자 세무 경비 정리부터 생활 가계부까지 한 번에.\n\n100% 브라우저 로컬 처리\n\n파일이 서버로 전송되지 않아요. 내역은 이 브라우저 안에서만 읽고 분류하며, 새로고침하면 바로 사라집니다.\n\n✓\n신한·국민·삼성·현대·토스·카카오뱅크 헤더 자동 인식\n✓\nEUC-KR(CP949) 인코딩 · 엑셀(.xlsx) · 붙여넣기 지원\n✓\nUTF-8 BOM CSV로 내보내 한국 엑셀에서 바로 열림\n내역 올리고 1초 만에 분류\n예시 내역으로 체험하기\n\n12월 카드·통장 내역\n\n자동 분류 결과\n\nLOCAL ONLY\n식비·카페\n스타벅스 코리아\n5,600원\n교통·차량\n카카오T 택시\n9,200원\n통신·구독\n넷플릭스\n13,500원\n공과금\n한국전력공사\n42,600원\n공과금·세금·임대\n42%\n식비·카페\n22%\n교통·주유·차량\n18%\n파일 업로드 0건 · 서버 전송 없음\n✓\n24건 분류 완료 · 0.8초\n\nSTEP 1 · 내역 올리기\n\n내역 올리면 1초 자동 분류\n\n파일을 끌어다 놓거나, 엑셀에서 복사해 붙여넣거나, 예시 내역으로 바로 체험해 보세요.\n\n내역 파일을 여기로 끌어다 놓거나 클릭해서 선택\n\nCSV · TSV · TXT · 엑셀(.xlsx) · EUC-KR 자동 인식 · 헤더 자동 매핑\n\n📋 엑셀에서 복사한 내용 붙여넣기\n⚡ 예시 내역으로 1초 체험\n신한카드\n국민카드\n삼성카드\n현대카드\n토스뱅크\n카카오뱅크\nCSV · TSV · XLSX\n서버 전송 없음\nN잡·사업자 다음 스텝\n가계부 정리 끝났다면, 월 50만 원 AI 부수익 루트 1분 진단\n\n카드·통장 내역을 정리하다 보니 남는 시간이 고민된다면 — 얼굴·인스타 공개 없이 집에서 시작할 수 있는 AI 부수익 유형을 6문항 1분 진단으로 확인해 보세요.\n\n무료 · 회원가입 없음 · 답변은 브라우저에만 저장\n\n1분 무료 진단 해보기\n\nHOW IT WORKS\n\n내역 준비부터 CSV 완성까지 3단계\n\n카드사·은행 홈페이지나 앱에서 내역을 CSV·엑셀로 내려받아 올리기만 하면 됩니다.\n\n01\n카드·통장 내역 내려받기\n\n신한·국민·삼성·현대카드 앱이나 토스뱅크·카카오뱅크 통장 거래내역에서 CSV 또는 엑셀로 저장하세요. 엑셀에서 표만 복사해도 됩니다.\n\n02\n올리면 1초 만에 자동 분류\n\n파일을 끌어다 놓으면 날짜·가맹점·금액 컬럼을 자동으로 찾고, 가맹점 키워드로 7개 카테고리에 나눠요. 헤더가 낯설면 직접 컬럼 지정도 가능해요.\n\n03\n틀린 것만 고치고 CSV 저장\n\n표에서 분류를 드롭다운으로 바꾸면 요약·차트·합계가 즉시 다시 계산돼요. 엑셀에서 바로 열리는 UTF-8 BOM CSV로 내려받아 가계부·세무 정리에 쓰세요.\n\nCLASSIFICATION GUIDE\n\n7개 카테고리 분류 기준\n\n가맹점·적요에 아래 키워드가 들어 있으면 자동으로 분류돼요. 세무 경비 모드에서는 공제 힌트도 함께 보여드려요.\n\n 식비·카페\n\n배달의민족 · 스타벅스 · 식당 · 편의점 · 배민 · 파리바게뜨\n\n주의 사업 관련 식대만 경비 인정 · 접대성 식사는 접대비 한도 · 3만 원 초과 시 적격증빙 필요\n\n 교통·주유·차량\n\n카카오T · 티머니 · 주유소 · GS칼텍스 · 하이패스 · KTX · 주차\n\n공제 가능 업무용 차량 유류·통행료·주차비는 증빙 갖추면 경비 가능 · 출퇴근비는 원칙 불가\n\n 통신·구독·IT\n\nSKT · KT · LGU+ · 넷플릭스 · 네이버플러스 · 클라우드 · AI툴(ChatGPT)\n\n공제 가능 사업용 휴대폰·인터넷·구독형 업무툴은 세금계산서·카드 증빙 시 경비 가능(사적 사용분 제외)\n\n 소모품·사무·쇼핑\n\n쿠팡 · 다이소 · 올리브영 · 교보문고 · 알파문구 · 이마트\n\n공제 가능 사무용품·소모품은 사업 관련성 확인 · 3만 원 초과 간이영수증은 카드·세금계산서 필요\n\n 접대·모임·경조사\n\n선물 · 화환 · 주점 · 회식 · 호프 · 축의금 · 경조사 · 노래방\n\n주의 접대비 한도(기본 1,200만 원·중소기업 등 3,600만 원) · 경조사비는 건당 20만 원까지 인정(청첩장 등 증빙)\n\n 공과금·세금·임대\n\n관리비 · 전기 · 가스 · 건강보험 · 국민연금 · 국세 · 월세 · 임대료\n\n공제 가능 사업장 임차료·공과금·사업자 부담 4대보험은 경비 가능 · 세금계산서·납부영수증 보관\n\n 기타·미분류\n\n키워드에 없는 가맹점 — 표의 드롭다운으로 바로 재지정하세요\n\n확인 필요 사업 관련성을 확인한 뒤 분류를 지정하세요\n\nFAQ\n\n자주 묻는 질문\n내역 파일이 서버로 전송되나요?\n\n아니요. CSV·엑셀 파일 읽기, 자동 분류, CSV 내보내기까지 전부 브라우저 안에서만 처리됩니다. 서버로 전송되는 데이터가 없고, 새로고침하면 내역은 바로 사라집니다.\n\n어떤 파일 형식을 지원하나요?\n엑셀에서 복사한 내용을 그대로 붙여넣어도 되나요?\n분류 기준은 무엇인가요?\n세무 경비 모드와 생활 가계부 모드는 무엇이 다른가요?\n내보낸 CSV가 엑셀에서 한글이 깨지지 않나요?\n입금·이체 내역도 분류되나요?\n분류 결과를 세금 신고에 그대로 써도 되나요?\n내역분류기\n\n카드·통장 내역 1초 자동 분류기 — 100% 브라우저 로컬 처리, 무료.\n\n참고용 안내 본 분류기는 가맹점명·적요 키워드 기반 참고용 도구로, 실제 경비 인정 여부와 세금 신고는 세무사 또는 홈택스에서 확인하세요.\n\n개인정보 업로드한 파일과 분류 결과는 서버로 전송·저장되지 않으며 브라우저 메모리에만 남습니다.\n\n© 2026 내역분류기 · 무료 웹툴",
+      "bodyText": "분류기로 바로가기\n내역분류기\n자동 분류\n사용법\n분류 기준\nFAQ\n100% 브라우저 처리 · 무료\n\n카드·통장 내역 · 세금·가계부 정리\n\n카드·통장 내역,\n1초 만에 자동 분류 끝.\n\nCSV·엑셀 파일을 올리면 가맹점 이름을 읽고 식비·교통·통신·쇼핑·접대·공과금으로 알아서 나눠요. 여러 카드사·통장 파일을 한꺼번에 올려도 하나로 취합해서 분류하고, 프리랜서·사업자 세무 경비 정리부터 생활 가계부까지 한 번에.\n\n100% 브라우저 로컬 처리\n\n파일이 서버로 전송되지 않아요. 내역은 이 브라우저 안에서만 읽고 분류하며, 새로고침하면 바로 사라집니다.\n\n✓\n신한·국민·삼성·현대·토스·카카오뱅크 헤더 자동 인식\n✓\n여러 카드사·통장 파일 한꺼번에 취합 · 파일별 출처 표시 · 파일 하나만 빼기\n✓\nEUC-KR(CP949) 인코딩 · 엑셀(.xlsx) · 붙여넣기 지원\n✓\nUTF-8 BOM CSV로 내보내 한국 엑셀에서 바로 열림\n내역 올리고 1초 만에 분류\n예시 내역으로 체험하기\n\n12월 카드·통장 내역\n\n자동 분류 결과\n\nLOCAL ONLY\n식비·카페\n스타벅스 코리아\n5,600원\n교통·차량\n카카오T 택시\n9,200원\n통신·구독\n넷플릭스\n13,500원\n공과금\n한국전력공사\n42,600원\n공과금·세금·임대\n42%\n식비·카페\n22%\n교통·주유·차량\n18%\n파일 업로드 0건 · 서버 전송 없음\n✓\n24건 분류 완료 · 0.8초\n\nSTEP 1 · 내역 올리기\n\n내역 올리면 1초 자동 분류\n\n파일을 끌어다 놓거나, 엑셀에서 복사해 붙여넣거나, 예시 내역으로 바로 체험해 보세요. 여러 카드사·통장 파일을 한 번에 골라 하나로 합산할 수 있어요.\n\n내역 파일을 여기로 끌어다 놓거나 클릭해서 선택 (여러 파일 동시에 가능)\n\nCSV · TSV · TXT · 엑셀(.xlsx) · EUC-KR 자동 인식 · 헤더 자동 매핑 · 여러 카드사·통장 파일 한꺼번에 취합\n\n📋 엑셀에서 복사한 내용 붙여넣기\n⚡ 예시 내역으로 1초 체험\n신한카드\n국민카드\n삼성카드\n현대카드\n토스뱅크\n카카오뱅크\nCSV · TSV · XLSX\n여러 파일 합산\n서버 전송 없음\nN잡·사업자 다음 스텝\n가계부 정리 끝났다면, 월 50만 원 AI 부수익 루트 1분 진단\n\n카드·통장 내역을 정리하다 보니 남는 시간이 고민된다면 — 얼굴·인스타 공개 없이 집에서 시작할 수 있는 AI 부수익 유형을 6문항 1분 진단으로 확인해 보세요.\n\n무료 · 회원가입 없음 · 답변은 브라우저에만 저장\n\n1분 무료 진단 해보기\n쿠팡 파트너스 · 세무·절세 추천\n한 권으로 끝내는 개인사업자 절세 공부 (2025 개정판)\n\n카드·통장 내역 정리 끝냈다면, 사업자 경비·부가세·종합소득세 절세 포인트를 한 권으로 점검해 보세요.\n\n이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.\n\n쿠팡에서 보기\n\nHOW IT WORKS\n\n내역 준비부터 CSV 완성까지 3단계\n\n카드사·은행 홈페이지나 앱에서 내역을 CSV·엑셀로 내려받아 올리기만 하면 됩니다. 여러 카드사·통장 파일을 한꺼번에 올려도 자동으로 하나로 취합돼요.\n\n01\n카드·통장 내역 내려받기\n\n신한·국민·삼성·현대카드 앱이나 토스뱅크·카카오뱅크 통장 거래내역에서 CSV 또는 엑셀로 저장하세요. 엑셀에서 표만 복사해도 됩니다.\n\n02\n올리면 1초 만에 자동 분류\n\n파일을 끌어다 놓으면 날짜·가맹점·금액 컬럼을 자동으로 찾고, 가맹점 키워드로 7개 카테고리에 나눠요. 여러 파일을 한꺼번에 올리거나 + 다른 카드사·통장 파일 추가로 이어 붙여도 하나로 합산되고, 헤더가 낯설면 직접 컬럼 지정도 가능해요.\n\n03\n틀린 것만 고치고 CSV 저장\n\n표에서 분류를 드롭다운으로 바꾸면 요약·차트·합계가 즉시 다시 계산돼요. 엑셀에서 바로 열리는 UTF-8 BOM CSV로 내려받아 가계부·세무 정리에 쓰세요.\n\nCLASSIFICATION GUIDE\n\n7개 카테고리 분류 기준\n\n가맹점·적요에 아래 키워드가 들어 있으면 자동으로 분류돼요. 세무 경비 모드에서는 공제 힌트도 함께 보여드려요.\n\n 식비·카페\n\n배달의민족 · 스타벅스 · 식당 · 편의점 · 배민 · 파리바게뜨\n\n주의 사업 관련 식대만 경비 인정 · 접대성 식사는 접대비 한도 · 3만 원 초과 시 적격증빙 필요\n\n 교통·주유·차량\n\n카카오T · 티머니 · 주유소 · GS칼텍스 · 하이패스 · KTX · 주차\n\n공제 가능 업무용 차량 유류·통행료·주차비는 증빙 갖추면 경비 가능 · 출퇴근비는 원칙 불가\n\n 통신·구독·IT\n\nSKT · KT · LGU+ · 넷플릭스 · 네이버플러스 · 클라우드 · AI툴(ChatGPT)\n\n공제 가능 사업용 휴대폰·인터넷·구독형 업무툴은 세금계산서·카드 증빙 시 경비 가능(사적 사용분 제외)\n\n 소모품·사무·쇼핑\n\n쿠팡 · 다이소 · 올리브영 · 교보문고 · 알파문구 · 이마트\n\n공제 가능 사무용품·소모품은 사업 관련성 확인 · 3만 원 초과 간이영수증은 카드·세금계산서 필요\n\n 접대·모임·경조사\n\n선물 · 화환 · 주점 · 회식 · 호프 · 축의금 · 경조사 · 노래방\n\n주의 접대비 한도(기본 1,200만 원·중소기업 등 3,600만 원) · 경조사비는 건당 20만 원까지 인정(청첩장 등 증빙)\n\n 공과금·세금·임대\n\n관리비 · 전기 · 가스 · 건강보험 · 국민연금 · 국세 · 월세 · 임대료\n\n공제 가능 사업장 임차료·공과금·사업자 부담 4대보험은 경비 가능 · 세금계산서·납부영수증 보관\n\n 기타·미분류\n\n키워드에 없는 가맹점 — 표의 드롭다운으로 바로 재지정하세요\n\n확인 필요 사업 관련성을 확인한 뒤 분류를 지정하세요\n\nFAQ\n\n자주 묻는 질문\n내역 파일이 서버로 전송되나요?\n\n아니요. CSV·엑셀 파일 읽기, 자동 분류, CSV 내보내기까지 전부 브라우저 안에서만 처리됩니다. 서버로 전송되는 데이터가 없고, 새로고침하면 내역은 바로 사라집니다.\n\n어떤 파일 형식을 지원하나요?\n여러 카드사·통장 파일을 한꺼번에 올려도 되나요?\n엑셀에서 복사한 내용을 그대로 붙여넣어도 되나요?\n분류 기준은 무엇인가요?\n세무 경비 모드와 생활 가계부 모드는 무엇이 다른가요?\n내보낸 CSV가 엑셀에서 한글이 깨지지 않나요?\n입금·이체 내역도 분류되나요?\n분류 결과를 세금 신고에 그대로 써도 되나요?\n내역분류기\n\n카드·통장 내역 1초 자동 분류기 — 100% 브라우저 로컬 처리, 무료.\n\n참고용 안내 본 분류기는 가맹점명·적요 키워드 기반 참고용 도구로, 실제 경비 인정 여부와 세금 신고는 세무사 또는 홈택스에서 확인하세요.\n\n개인정보 업로드한 파일과 분류 결과는 서버로 전송·저장되지 않으며 브라우저 메모리에만 남습니다.\n\n© 2026 내역분류기 · 무료 웹툴",
       "privacyText": "100% 브라우저 로컬 처리\n\n파일이 서버로 전송되지 않아요. 내역은 이 브라우저 안에서만 읽고 분류하며, 새로고침하면 바로 사라집니다.",
       "privacyVisible": true,
+      "heroSub": "CSV·엑셀 파일을 올리면 가맹점 이름을 읽고 식비·교통·통신·쇼핑·접대·공과금으로 알아서 나눠요. 여러 카드사·통장 파일을 한꺼번에 올려도 하나로 취합해서 분류하고, 프리랜서·사업자 세무 경비 정리부터 생활 가계부까지 한 번에.",
+      "dzSub": "CSV · TSV · TXT · 엑셀(.xlsx) · EUC-KR 자동 인식 · 헤더 자동 매핑 · 여러 카드사·통장 파일 한꺼번에 취합",
+      "dzTitle": "내역 파일을 여기로 끌어다 놓거나 클릭해서 선택 (여러 파일 동시에 가능)",
       "chips": [
         "신한카드",
         "국민카드",
@@ -714,6 +869,7 @@
         "토스뱅크",
         "카카오뱅크",
         "CSV · TSV · XLSX",
+        "여러 파일 합산",
         "서버 전송 없음"
       ],
       "footerText": "내역분류기\n\n카드·통장 내역 1초 자동 분류기 — 100% 브라우저 로컬 처리, 무료.\n\n참고용 안내 본 분류기는 가맹점명·적요 키워드 기반 참고용 도구로, 실제 경비 인정 여부와 세금 신고는 세무사 또는 홈택스에서 확인하세요.\n\n개인정보 업로드한 파일과 분류 결과는 서버로 전송·저장되지 않으며 브라우저 메모리에만 남습니다.\n\n© 2026 내역분류기 · 무료 웹툴",
@@ -766,9 +922,16 @@
         "aiHref": "https://koreansumilim.github.io/ai-income-finder/",
         "aiTarget": "_blank",
         "aiRel": "noopener",
-        "cpHidden": true,
-        "cpState": "off",
-        "cpHtml": "",
+        "cpHidden": false,
+        "cpState": "active",
+        "cpHtml": "<aside class=\"promo-card promo-coupang\" id=\"coupang-banner\" aria-label=\"한 권으로 끝내는 개인사업자 절세 공부 (2025 개정판)\"><div class=\"promo-body\"><span class=\"promo-badge promo-badge-coupang\">쿠팡 파트너스 · 세무·절세 추천</span><h3 class=\"promo-title\">한 권으로 끝내는 개인사업자 절세 공부 (2025 개정판)</h3><p class=\"promo-desc\">카드·통장 내역 정리 끝냈다면, 사업자 경비·부가세·종합소득세 절세 포인트를 한 권으로 점검해 보세요.</p><p class=\"promo-disclosure\" id=\"coupang-disclosure\">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p></div><div class=\"promo-action\"><a class=\"btn btn-primary\" id=\"coupang-cta\" href=\"https://link.coupang.com/a/jDi9f0X2Ci\" target=\"_blank\" rel=\"noopener sponsored\">쿠팡에서 보기</a></div></aside>",
+        "cpTitle": "한 권으로 끝내는 개인사업자 절세 공부 (2025 개정판)",
+        "cpDesc": "카드·통장 내역 정리 끝냈다면, 사업자 경비·부가세·종합소득세 절세 포인트를 한 권으로 점검해 보세요.",
+        "cpCta": "쿠팡에서 보기",
+        "cpHref": "https://link.coupang.com/a/jDi9f0X2Ci",
+        "cpTarget": "_blank",
+        "cpRel": "noopener sponsored",
+        "cpDisclosure": "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.",
         "adHidden": true,
         "adReady": "true",
         "adSlotName": "spend-auto-classifier-below-results",
@@ -781,8 +944,20 @@
         "taxChecked": true,
         "activeElementCount": 0,
         "fileInputAccept": ".csv,.tsv,.txt,.xlsx,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "fileInputMultiple": true,
         "dropzoneRole": "button",
         "dropzoneTab": "0",
+        "fileBarHidden": true,
+        "addFileBtnText": "+ 다른 카드사·통장 파일 추가",
+        "tableHeaders": [
+          "날짜",
+          "출처",
+          "가맹점 · 적요",
+          "금액",
+          "자동 분류 근거",
+          "분류 (수정 가능)",
+          "세무 힌트"
+        ],
         "ids": []
       }
     },
@@ -843,9 +1018,9 @@
           1
         ]
       },
-      "csvHead": "날짜,가맹점,금액(원),분류,세무 힌트,매칭 키워드,직접 수정,메모",
+      "csvHead": "날짜,출처,가맹점,금액(원),분류,세무 힌트,매칭 키워드,직접 수정,메모",
       "csvLineCount": 26,
-      "csvIncomeLine": "2026-12-08,급여,3200000,수입(지출제외),-,,N,"
+      "csvIncomeLine": "2026-12-08,,급여,3200000,수입(지출제외),-,,N,"
     },
     "sample_ui": {
       "fileName": "예시 내역 (카카오뱅크·카드 혼합 25건)",
@@ -878,8 +1053,8 @@
       "thDisplay": "none",
       "tdDisplay": "none",
       "taxCellVisible": false,
-      "cellsPerRow": 6,
-      "visibleCells": 5
+      "cellsPerRow": 7,
+      "visibleCells": 6
     },
     "upload_csv": {
       "fileName": "신한카드_12월.csv",
@@ -897,7 +1072,16 @@
         "스타벅스 코리아",
         "카카오T 택시",
         "동네 철물점"
-      ]
+      ],
+      "sources": [
+        "신한카드_12월",
+        "신한카드_12월",
+        "신한카드_12월"
+      ],
+      "chips": [
+        "신한카드_12월.csv (3건) ×"
+      ],
+      "addBtnVisible": true
     },
     "upload_euckr": {
       "fileName": "카카오뱅크_거래내역.csv",
@@ -917,6 +1101,367 @@
         "2026-12-06"
       ],
       "foot": "입금 1건 · 합계 2,500,000원은 지출 합계와 카테고리 비중에서 제외됩니다. 분류 결과는 키워드 기반 참고용입니다. 셀렉트에서 분류를 바꾸면 합계·차트·CSV에 바로 반영됩니다."
+    },
+    "multi_merge_2": {
+      "fileName": "신한카드.csv 외 1개 파일 (총 2개 합산)",
+      "meta": "총 5건 · 지출 5건 · 입금 0건 · 파일 2개 합산 · 컬럼 자동 인식",
+      "total": "95,900원",
+      "count": "5건",
+      "countSub": "입금 0건 별도 (0원)",
+      "top": "공과금·세금·임대",
+      "topSub": "42,600원 · 44.4%",
+      "taxLabel": "세무 증빙 참고 합계",
+      "tax": "51,800원",
+      "donutTotal": "95,900원",
+      "donutSegments": [
+        "bills",
+        "food",
+        "etc",
+        "transport"
+      ],
+      "bars": {
+        "bills": {
+          "amt": "42,600원",
+          "pct": "44.4%",
+          "width": "44.4%"
+        },
+        "food": {
+          "amt": "29,100원",
+          "pct": "30.3%",
+          "width": "30.3%"
+        },
+        "etc": {
+          "amt": "15,000원",
+          "pct": "15.6%",
+          "width": "15.6%"
+        },
+        "transport": {
+          "amt": "9,200원",
+          "pct": "9.6%",
+          "width": "9.6%"
+        },
+        "telecom": {
+          "amt": "0원",
+          "pct": "0%",
+          "width": "0%"
+        },
+        "supplies": {
+          "amt": "0원",
+          "pct": "0%",
+          "width": "0%"
+        },
+        "gathering": {
+          "amt": "0원",
+          "pct": "0%",
+          "width": "0%"
+        }
+      },
+      "rows": 5,
+      "tableCount": "5건",
+      "sources": [
+        "신한카드",
+        "신한카드",
+        "신한카드",
+        "국민카드",
+        "국민카드"
+      ],
+      "merchants": [
+        "스타벅스 코리아",
+        "카카오T 택시",
+        "동네 철물점",
+        "배달의민족",
+        "한국전력공사"
+      ],
+      "chips": [
+        {
+          "id": "f-7",
+          "name": "신한카드.csv",
+          "count": "(3건)",
+          "text": "신한카드.csv (3건) ×"
+        },
+        {
+          "id": "f-8",
+          "name": "국민카드.xlsx",
+          "count": "(2건)",
+          "text": "국민카드.xlsx (2건) ×"
+        }
+      ],
+      "fileCount": "2",
+      "fileBarHidden": false,
+      "addBtnText": "+ 다른 카드사·통장 파일 추가",
+      "toast": "2개 파일을 합산했어요 · 총 5건"
+    },
+    "multi_append_3": {
+      "fileName": "신한카드.csv 외 2개 파일 (총 3개 합산)",
+      "meta": "총 8건 · 지출 7건 · 입금 1건 · 파일 3개 합산 · 컬럼 자동 인식",
+      "total": "319,400원",
+      "count": "7건",
+      "countSub": "입금 1건 별도 (3,200,000원)",
+      "top": "공과금·세금·임대",
+      "topSub": "252,600원 · 79.1%",
+      "taxLabel": "세무 증빙 참고 합계",
+      "tax": "275,300원",
+      "donutTotal": "319,400원",
+      "donutSegments": [
+        "bills",
+        "food",
+        "etc",
+        "telecom",
+        "transport"
+      ],
+      "bars": {
+        "bills": {
+          "amt": "252,600원",
+          "pct": "79.1%",
+          "width": "79.1%"
+        },
+        "food": {
+          "amt": "29,100원",
+          "pct": "9.1%",
+          "width": "9.1%"
+        },
+        "etc": {
+          "amt": "15,000원",
+          "pct": "4.7%",
+          "width": "4.7%"
+        },
+        "telecom": {
+          "amt": "13,500원",
+          "pct": "4.2%",
+          "width": "4.2%"
+        },
+        "transport": {
+          "amt": "9,200원",
+          "pct": "2.9%",
+          "width": "2.9%"
+        },
+        "supplies": {
+          "amt": "0원",
+          "pct": "0%",
+          "width": "0%"
+        },
+        "gathering": {
+          "amt": "0원",
+          "pct": "0%",
+          "width": "0%"
+        }
+      },
+      "rows": 8,
+      "tableCount": "8건",
+      "sources": [
+        "신한카드",
+        "신한카드",
+        "신한카드",
+        "국민카드",
+        "국민카드",
+        "토스뱅크",
+        "토스뱅크",
+        "토스뱅크"
+      ],
+      "merchants": [
+        "스타벅스 코리아",
+        "카카오T 택시",
+        "동네 철물점",
+        "배달의민족",
+        "한국전력공사",
+        "넷플릭스",
+        "아파트 관리비",
+        "급여"
+      ],
+      "chips": [
+        {
+          "id": "f-7",
+          "name": "신한카드.csv",
+          "count": "(3건)",
+          "text": "신한카드.csv (3건) ×"
+        },
+        {
+          "id": "f-8",
+          "name": "국민카드.xlsx",
+          "count": "(2건)",
+          "text": "국민카드.xlsx (2건) ×"
+        },
+        {
+          "id": "f-9",
+          "name": "토스뱅크.csv",
+          "count": "(3건)",
+          "text": "토스뱅크.csv (3건) ×"
+        }
+      ],
+      "fileCount": "3",
+      "fileBarHidden": false,
+      "addBtnText": "+ 다른 카드사·통장 파일 추가",
+      "toast": "3개 파일을 합산했어요 · 총 8건"
+    },
+    "multi_remove_kb": {
+      "fileName": "신한카드.csv 외 1개 파일 (총 2개 합산)",
+      "meta": "총 6건 · 지출 5건 · 입금 1건 · 파일 2개 합산 · 컬럼 자동 인식",
+      "total": "253,300원",
+      "count": "5건",
+      "countSub": "입금 1건 별도 (3,200,000원)",
+      "top": "공과금·세금·임대",
+      "topSub": "210,000원 · 82.9%",
+      "taxLabel": "세무 증빙 참고 합계",
+      "tax": "232,700원",
+      "donutTotal": "253,300원",
+      "donutSegments": [
+        "bills",
+        "etc",
+        "telecom",
+        "transport",
+        "food"
+      ],
+      "bars": {
+        "bills": {
+          "amt": "210,000원",
+          "pct": "82.9%",
+          "width": "82.9%"
+        },
+        "etc": {
+          "amt": "15,000원",
+          "pct": "5.9%",
+          "width": "5.9%"
+        },
+        "telecom": {
+          "amt": "13,500원",
+          "pct": "5.3%",
+          "width": "5.3%"
+        },
+        "transport": {
+          "amt": "9,200원",
+          "pct": "3.6%",
+          "width": "3.6%"
+        },
+        "food": {
+          "amt": "5,600원",
+          "pct": "2.2%",
+          "width": "2.2%"
+        },
+        "supplies": {
+          "amt": "0원",
+          "pct": "0%",
+          "width": "0%"
+        },
+        "gathering": {
+          "amt": "0원",
+          "pct": "0%",
+          "width": "0%"
+        }
+      },
+      "rows": 6,
+      "tableCount": "6건",
+      "sources": [
+        "신한카드",
+        "신한카드",
+        "신한카드",
+        "토스뱅크",
+        "토스뱅크",
+        "토스뱅크"
+      ],
+      "merchants": [
+        "스타벅스 코리아",
+        "카카오T 택시",
+        "동네 철물점",
+        "넷플릭스",
+        "아파트 관리비",
+        "급여"
+      ],
+      "chips": [
+        {
+          "id": "f-7",
+          "name": "신한카드.csv",
+          "count": "(3건)",
+          "text": "신한카드.csv (3건) ×"
+        },
+        {
+          "id": "f-9",
+          "name": "토스뱅크.csv",
+          "count": "(3건)",
+          "text": "토스뱅크.csv (3건) ×"
+        }
+      ],
+      "fileCount": "2",
+      "fileBarHidden": false,
+      "addBtnText": "+ 다른 카드사·통장 파일 추가",
+      "toast": "국민카드.xlsx 파일을 빼고 합계를 다시 계산했어요"
+    },
+    "multi_remove_toss": {
+      "fileName": "신한카드.csv",
+      "meta": "총 3건 · 지출 3건 · 입금 0건 · 컬럼 자동 인식 (날짜=이용일자 · 가맹점=가맹점명 · 금액=이용금액)",
+      "total": "29,800원",
+      "count": "3건",
+      "countSub": "입금 0건 별도 (0원)",
+      "top": "기타·미분류",
+      "topSub": "15,000원 · 50.3%",
+      "taxLabel": "세무 증빙 참고 합계",
+      "tax": "9,200원",
+      "donutTotal": "29,800원",
+      "donutSegments": [
+        "etc",
+        "transport",
+        "food"
+      ],
+      "bars": {
+        "etc": {
+          "amt": "15,000원",
+          "pct": "50.3%",
+          "width": "50.3%"
+        },
+        "transport": {
+          "amt": "9,200원",
+          "pct": "30.9%",
+          "width": "30.9%"
+        },
+        "food": {
+          "amt": "5,600원",
+          "pct": "18.8%",
+          "width": "18.8%"
+        },
+        "telecom": {
+          "amt": "0원",
+          "pct": "0%",
+          "width": "0%"
+        },
+        "supplies": {
+          "amt": "0원",
+          "pct": "0%",
+          "width": "0%"
+        },
+        "gathering": {
+          "amt": "0원",
+          "pct": "0%",
+          "width": "0%"
+        },
+        "bills": {
+          "amt": "0원",
+          "pct": "0%",
+          "width": "0%"
+        }
+      },
+      "rows": 3,
+      "tableCount": "3건",
+      "sources": [
+        "신한카드",
+        "신한카드",
+        "신한카드"
+      ],
+      "merchants": [
+        "스타벅스 코리아",
+        "카카오T 택시",
+        "동네 철물점"
+      ],
+      "chips": [
+        {
+          "id": "f-7",
+          "name": "신한카드.csv",
+          "count": "(3건)",
+          "text": "신한카드.csv (3건) ×"
+        }
+      ],
+      "fileCount": "1",
+      "fileBarHidden": false,
+      "addBtnText": "+ 다른 카드사·통장 파일 추가",
+      "toast": "토스뱅크.csv 파일을 빼고 합계를 다시 계산했어요"
     },
     "mobile": {
       "tdDisplay": "flex",

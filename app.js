@@ -312,9 +312,10 @@
     return String(s == null ? '' : s).replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
   }
 
-  function buildTransactions(grid, headerIdx, mapping) {
+  function buildTransactions(grid, headerIdx, mapping, sourceFile) {
     var txs = [];
     var m = mapping || {};
+    var src = sourceFile || '';
     for (var r = headerIdx + 1; r < grid.length; r++) {
       var row = grid[r] || [];
       var get = function (idx) {
@@ -348,6 +349,7 @@
 
       var tx = {
         id: 'tx-' + txs.length,
+        sourceFile: src,
         index: r,
         date: parseDate(rawDate),
         dateRaw: rawDate,
@@ -425,13 +427,14 @@
   }
 
   function toCSV(txs) {
-    var header = ['날짜', '가맹점', '금액(원)', '분류', '세무 힌트', '매칭 키워드', '직접 수정', '메모'];
+    var header = ['날짜', '출처', '가맹점', '금액(원)', '분류', '세무 힌트', '매칭 키워드', '직접 수정', '메모'];
     var lines = [header.map(csvCell).join(',')];
     txs.forEach(function (t) {
       var isIncome = t.kind === 'income';
       var meta = CAT_MAP[t.category] || CAT_MAP.etc;
       lines.push([
         t.date || t.dateRaw || '',
+        t.sourceFile || '',
         t.merchant,
         t.amount,
         isIncome ? '수입(지출제외)' : meta.name,
@@ -651,6 +654,10 @@
   }
 
   var state = {
+    files: [],
+    pendingFiles: [],
+    mappingFileId: null,
+    fileSeq: 0,
     fileName: '',
     source: '',
     grid: null,
@@ -786,48 +793,50 @@
   }
 
   /* ---- 컬럼 매핑 UI ---- */
-  function columnLabel(j) {
-    var h = state.headers[j];
+  function columnLabel(headers, j) {
+    var h = headers[j];
     var name = String(h == null ? '' : h).trim();
     return (j + 1) + '. ' + (name || '(빈 헤더)');
   }
 
-  function fillMappingSelects() {
+  function fillMappingSelects(headers, mapping) {
     var fields = ['date', 'merchant', 'amount', 'deposit', 'memo'];
     fields.forEach(function (f) {
       var sel = document.getElementById('map-' + f);
       if (!sel) return;
       var html = '<option value="-1">(없음)</option>';
-      for (var j = 0; j < state.headers.length; j++) {
-        html += '<option value="' + j + '">' + escapeHtml(columnLabel(j)) + '</option>';
+      for (var j = 0; j < headers.length; j++) {
+        html += '<option value="' + j + '">' + escapeHtml(columnLabel(headers, j)) + '</option>';
       }
       sel.innerHTML = html;
-      var idx = state.mapping && state.mapping[f] !== null && state.mapping[f] !== undefined ? state.mapping[f] : -1;
+      var idx = mapping && mapping[f] !== null && mapping[f] !== undefined ? mapping[f] : -1;
       sel.value = String(idx);
     });
   }
 
-  function mappingSummaryText() {
-    var m = state.mapping || {};
+  function mappingSummaryTextFor(file) {
+    var m = (file && file.mapping) || {};
+    var headers = (file && file.headers) || [];
     var names = { date: '날짜', merchant: '가맹점', amount: '금액', deposit: '입금', memo: '메모' };
     var parts = [];
     ['date', 'merchant', 'amount', 'deposit'].forEach(function (f) {
-      if (m[f] !== null && m[f] !== undefined && state.headers[m[f]] !== undefined) {
-        parts.push(names[f] + '=' + (String(state.headers[m[f]] || '').trim() || ('컬럼' + (m[f] + 1))));
+      if (m[f] !== null && m[f] !== undefined && headers[m[f]] !== undefined) {
+        parts.push(names[f] + '=' + (String(headers[m[f]] || '').trim() || ('컬럼' + (m[f] + 1))));
       }
     });
     return parts.join(' · ');
   }
 
-  function openMappingPanel(statusText, expanded) {
+  function openMappingPanelFor(fileEntry, statusText, expanded) {
     var panel = $('#mapping-panel');
     if (!panel) return;
     panel.hidden = false;
-    fillMappingSelects();
+    state.mappingFileId = fileEntry ? fileEntry.id : null;
+    fillMappingSelects(fileEntry ? fileEntry.headers : [], fileEntry ? fileEntry.mapping : null);
     var status = $('#mapping-status');
     if (status && statusText) status.textContent = statusText;
     var fileEl = $('#mapping-file');
-    if (fileEl) fileEl.textContent = state.fileName ? ('대상: ' + state.fileName + ' (' + state.grid.length + '행)') : '';
+    if (fileEl) fileEl.textContent = fileEntry ? ('대상: ' + fileEntry.fileName + ' (' + fileEntry.grid.length + '행)') : '';
     setMappingBodyVisible(expanded !== false);
   }
 
@@ -844,52 +853,201 @@
   function closeMappingPanel() {
     var panel = $('#mapping-panel');
     if (panel) panel.hidden = true;
+    state.mappingFileId = null;
   }
 
-  /* ---- 데이터 수집 ---- */
-  function ingestGrid(grid, sourceLabel, fileName) {
-    if (!grid || !grid.length) {
-      showToast('읽을 수 있는 내역이 없어요. 파일 내용을 확인해 주세요.');
-      return;
-    }
-    state.grid = grid;
-    state.fileName = fileName || sourceLabel || '내역';
-    state.source = sourceLabel || '';
-    // 새 내역을 읽는 동안에는 이전 결과를 숨겨 둔다(매핑 대기 중 오해 방지).
-    var prevResult = $('#result');
-    if (prevResult) prevResult.hidden = true;
+  /* ---- 다중 파일 데이터 수집 ---- */
+  function deriveSourceLabel(fileName) {
+    var name = String(fileName == null ? '' : fileName).trim();
+    if (!name) return '내역';
+    var m = name.match(/^(.*)\.[A-Za-z0-9]{2,5}$/);
+    var base = m && m[1].trim() ? m[1].trim() : name;
+    return base || name;
+  }
+
+  function nextFileId() {
+    state.fileSeq += 1;
+    return 'f-' + state.fileSeq;
+  }
+
+  function makeFileEntry(grid, fileName, sourceLabel, source) {
     var det = detectMapping(grid);
-    state.headerIdx = det.headerIdx;
-    state.headers = (grid[det.headerIdx] || []).slice();
-    state.mapping = det.map;
-    state.mappingHits = det.hits || {};
-    state.autoMapping = det.auto;
+    return {
+      id: nextFileId(),
+      fileName: fileName || sourceLabel || '내역',
+      sourceFile: sourceLabel || deriveSourceLabel(fileName || '내역'),
+      source: source || 'file',
+      grid: grid,
+      headerIdx: det.headerIdx,
+      headers: (grid[det.headerIdx] || []).slice(),
+      mapping: det.map,
+      mappingHits: det.hits || {},
+      autoMapping: det.auto,
+      txs: []
+    };
+  }
+
+  function mappingUsable(entry) {
+    var m = entry.mapping || {};
+    return m.date !== null && (m.merchant !== null || m.amount !== null || m.deposit !== null);
+  }
+
+  function addGridEntry(grid, fileName, sourceLabel, source) {
+    if (!grid || !grid.length) return 'empty';
+    var entry = makeFileEntry(grid, fileName, sourceLabel, source);
+    if (mappingUsable(entry)) {
+      entry.txs = buildTransactions(entry.grid, entry.headerIdx, entry.mapping, entry.sourceFile);
+      if (entry.txs.length) {
+        state.files.push(entry);
+        return 'added';
+      }
+    }
+    state.pendingFiles.push(entry);
+    return 'pending';
+  }
+
+  function pendingStatusText(entry) {
+    var m = entry.mapping || {};
+    var hasDate = m.date !== null && m.date !== undefined;
+    var hasOther = m.merchant !== null || m.amount !== null || m.deposit !== null;
+    if (!hasDate || !hasOther) {
+      return '헤더를 자동으로 찾지 못했어요. 날짜·가맹점·금액 컬럼을 직접 골라 주세요.';
+    }
+    if (!entry.autoMapping) {
+      return '헤더를 일부만 인식했어요. 컬럼이 맞는지 확인하고 필요하면 바꿔 주세요.';
+    }
+    return '금액이 있는 거래를 찾지 못했어요. 출금·결제금액 컬럼을 직접 지정해 주세요.';
+  }
+
+  function openPendingMapping() {
+    if (!state.pendingFiles.length) { closeMappingPanel(); return; }
+    var entry = state.pendingFiles[0];
+    openMappingPanelFor(entry, pendingStatusText(entry), true);
+  }
+
+  function combineFiles() {
+    var combined = [];
+    state.files.forEach(function (f) {
+      f.txs.forEach(function (t) { combined.push(t); });
+    });
+    combined.forEach(function (t, i) { t.id = 'tx-' + i; });
+    state.txs = combined;
+    if (state.files.length === 1) {
+      var f = state.files[0];
+      state.grid = f.grid;
+      state.headerIdx = f.headerIdx;
+      state.headers = f.headers;
+      state.mapping = f.mapping;
+      state.mappingHits = f.mappingHits;
+      state.autoMapping = f.autoMapping;
+      state.fileName = f.fileName;
+      state.source = f.source;
+    } else if (state.files.length > 1) {
+      state.grid = null;
+      state.headerIdx = state.files[0].headerIdx;
+      state.headers = state.files[0].headers;
+      state.mapping = state.files[0].mapping;
+      state.mappingHits = state.files[0].mappingHits;
+      state.autoMapping = state.files.every(function (x) { return x.autoMapping; });
+      state.fileName = state.files[0].fileName + ' 외 ' + (state.files.length - 1) + '개 파일';
+      state.source = 'merged';
+    } else {
+      state.grid = null;
+      state.headerIdx = 0;
+      state.headers = [];
+      state.mapping = null;
+      state.mappingHits = {};
+      state.autoMapping = true;
+      state.fileName = '';
+      state.source = '';
+    }
+  }
+
+  function resetSearchFilter() {
     state.search = '';
     state.filterCat = 'all';
     var searchEl = $('#search-input'); if (searchEl) searchEl.value = '';
     var filterEl = $('#filter-category'); if (filterEl) filterEl.value = 'all';
+  }
 
-    var hasDate = det.map.date !== null;
-    var hasMerchantOrAmount = det.map.merchant !== null || det.map.amount !== null || det.map.deposit !== null;
-    if (!hasDate || !hasMerchantOrAmount) {
-      openMappingPanel('헤더를 자동으로 찾지 못했어요. 날짜·가맹점·금액 컬럼을 직접 골라 주세요.', true);
-      if (!hasDate && !hasMerchantOrAmount) return;
-    } else if (!det.auto) {
-      openMappingPanel('헤더를 일부만 인식했어요. 컬럼이 맞는지 확인하고 필요하면 바꿔 주세요.', true);
-    } else {
-      closeMappingPanel();
+  function readFileGrid(file) {
+    var name = (file && file.name) || '내역';
+    var ext = (name.split('.').pop() || '').toLowerCase();
+    return file.arrayBuffer().then(function (buf) {
+      if (ext === 'xlsx') return parseXlsxBuffer(buf);
+      return parseDelimited(decodeText(buf));
+    });
+  }
+
+  function handleFiles(fileList) {
+    var arr = [];
+    for (var i = 0; i < (fileList ? fileList.length : 0); i++) arr.push(fileList[i]);
+    if (!arr.length) return;
+    showToast(arr.length > 1 ? (arr.length + '개 파일을 읽는 중…') : '파일을 읽는 중…');
+    Promise.all(arr.map(function (f) {
+      return readFileGrid(f).then(function (grid) {
+        return { file: f, name: (f && f.name) || '내역', grid: grid };
+      }).catch(function (err) {
+        showToast('파일을 읽지 못했어요: ' + ((f && f.name) || '파일') + ' — ' + (err && err.message ? err.message : '형식을 확인해 주세요'));
+        return null;
+      });
+    })).then(function (parsedList) {
+      var added = 0;
+      var anyGrid = false;
+      parsedList.forEach(function (r) {
+        if (!r || !r.grid || !r.grid.length) return;
+        anyGrid = true;
+        var label = deriveSourceLabel(r.name);
+        var status = addGridEntry(r.grid, r.name, label, 'file');
+        if (status === 'added') added++;
+      });
+      if (added > 0) {
+        resetSearchFilter();
+        combineFiles();
+        var result = $('#result');
+        if (result) {
+          result.hidden = false;
+          renderAll();
+          try { result.scrollIntoView({ block: 'start' }); } catch (e) { /* ignore */ }
+        }
+      }
+      if (state.pendingFiles.length) {
+        openPendingMapping();
+      } else if (added > 0) {
+        closeMappingPanel();
+        showToast(state.files.length > 1
+          ? (state.files.length + '개 파일을 합산했어요 · 총 ' + state.txs.length + '건')
+          : '파일을 100% 브라우저에서 읽어 분류했어요');
+      } else if (!anyGrid) {
+        showToast('읽을 수 있는 내역이 없어요. 파일 내용을 확인해 주세요.');
+      }
+    });
+  }
+
+  function removeFile(fileId) {
+    var idx = -1;
+    for (var i = 0; i < state.files.length; i++) {
+      if (state.files[i].id === fileId) { idx = i; break; }
     }
-
-    state.txs = buildTransactions(grid, state.headerIdx, state.mapping);
-    if (!state.txs.length) {
-      showToast('금액이 있는 거래를 찾지 못했어요. 금액 컬럼을 직접 지정해 주세요.');
-      openMappingPanel('금액 컬럼을 찾지 못했어요. 출금·결제금액 컬럼을 직접 지정해 주세요.', true);
+    if (idx < 0) return;
+    var removed = state.files.splice(idx, 1)[0];
+    combineFiles();
+    if (!state.files.length && !state.pendingFiles.length) {
+      clearAllState();
+      var result = $('#result'); if (result) result.hidden = true;
+      closeMappingPanel();
+      renderFileBar();
+      showToast('불러온 파일을 모두 제거했어요. 브라우저 메모리에서도 사라졌습니다.');
       return;
     }
-    var result = $('#result');
-    result.hidden = false;
-    renderAll();
-    try { result.scrollIntoView({ block: 'start' }); } catch (e) { /* ignore */ }
+    if (state.files.length) {
+      var res = $('#result'); if (res) res.hidden = false;
+      renderAll();
+    } else {
+      var res2 = $('#result'); if (res2) res2.hidden = true;
+    }
+    if (state.pendingFiles.length) openPendingMapping();
+    showToast(removed.fileName + ' 파일을 빼고 합계를 다시 계산했어요');
   }
 
   /* ---- 렌더 ---- */
@@ -909,14 +1067,43 @@
 
   function renderMeta() {
     var nameEl = $('#result-file-name');
-    if (nameEl) nameEl.textContent = state.fileName || '내역';
+    var files = state.files;
+    if (nameEl) {
+      if (!files.length) nameEl.textContent = '내역';
+      else if (files.length === 1) nameEl.textContent = files[0].fileName;
+      else nameEl.textContent = files[0].fileName + ' 외 ' + (files.length - 1) + '개 파일 (총 ' + files.length + '개 합산)';
+    }
     var metaEl = $('#result-meta');
     var agg = aggregate(state.txs);
     if (metaEl) {
-      var how = state.autoMapping ? '컬럼 자동 인식' : '컬럼 직접 지정';
-      var detail = mappingSummaryText();
-      metaEl.textContent = '총 ' + state.txs.length + '건 · 지출 ' + agg.count + '건 · 입금 ' + agg.incomeCount +
-        '건 · ' + how + (detail ? ' (' + detail + ')' : '');
+      if (files.length > 1) {
+        var allAuto = files.every(function (x) { return x.autoMapping; });
+        metaEl.textContent = '총 ' + state.txs.length + '건 · 지출 ' + agg.count + '건 · 입금 ' + agg.incomeCount +
+          '건 · 파일 ' + files.length + '개 합산 · ' + (allAuto ? '컬럼 자동 인식' : '컬럼 직접 지정 포함');
+      } else {
+        var f = files[0] || null;
+        var how = f && f.autoMapping ? '컬럼 자동 인식' : '컬럼 직접 지정';
+        var detail = f ? mappingSummaryTextFor(f) : '';
+        metaEl.textContent = '총 ' + state.txs.length + '건 · 지출 ' + agg.count + '건 · 입금 ' + agg.incomeCount +
+          '건 · ' + how + (detail ? ' (' + detail + ')' : '');
+      }
+    }
+  }
+
+  function renderFileBar() {
+    var bar = $('#file-bar');
+    var list = $('#loaded-files');
+    var cnt = $('#file-count');
+    if (bar) bar.hidden = !state.files.length;
+    if (cnt) cnt.textContent = String(state.files.length);
+    if (list) {
+      list.innerHTML = state.files.map(function (f) {
+        return '<li class="file-chip" data-file-id="' + escapeHtml(f.id) + '">' +
+          '<span class="file-chip-name" title="' + escapeHtml(f.fileName) + '">' + escapeHtml(f.fileName) + '</span>' +
+          '<span class="file-chip-count">(' + f.txs.length + '건)</span>' +
+          '<button type="button" class="file-chip-remove" data-file-id="' + escapeHtml(f.id) + '" aria-label="' + escapeHtml(f.fileName) + ' 제거">×</button>' +
+        '</li>';
+      }).join('');
     }
   }
 
@@ -1011,7 +1198,7 @@
     if (!q) return true;
     var meta = CAT_MAP[t.category];
     var hay = [
-      t.date, t.dateRaw, t.merchant, t.memo, t.keyword,
+      t.date, t.dateRaw, t.sourceFile, t.merchant, t.memo, t.keyword,
       meta ? meta.name : '수입', meta ? meta.taxLabel : '',
       String(t.amount)
     ].join(' ').toLowerCase();
@@ -1045,6 +1232,7 @@
         var isIncome = t.kind === 'income';
         var meta = CAT_MAP[t.category] || CAT_MAP.etc;
         var dateText = t.date || t.dateRaw || '-';
+        var sourceText = t.sourceFile || '-';
         var memoHtml = t.memo ? '<span class="tx-memo">' + escapeHtml(t.memo) + '</span>' : '';
         var amountText = (isIncome ? '+' : '') + fmtWon(t.amount);
 
@@ -1076,6 +1264,7 @@
 
         return '<tr class="' + (isIncome ? 'row-income' : 'row-expense') + '" data-tx="' + t.id + '">' +
           '<td class="tx-date" data-label="날짜">' + escapeHtml(dateText) + '</td>' +
+          '<td class="tx-source" data-label="출처"><span class="source-badge" title="' + escapeHtml(sourceText) + '">' + escapeHtml(sourceText) + '</span></td>' +
           '<td class="tx-merchant-wrap" data-label="가맹점·적요"><span class="tx-merchant">' + escapeHtml(t.merchant) + '</span>' + memoHtml + '</td>' +
           '<td class="num tx-amount' + (isIncome ? ' is-income' : '') + '" data-label="금액">' + amountText + '</td>' +
           '<td class="tx-evidence" data-label="자동 분류 근거">' + evidenceHtml + '</td>' +
@@ -1101,6 +1290,7 @@
     var agg = aggregate(state.txs);
     updateModeUI();
     renderMeta();
+    renderFileBar();
     renderSummary(agg);
     renderDonut(agg);
     renderBars(agg);
@@ -1146,10 +1336,17 @@
     showToast('CSV 파일을 내려받았어요 · ' + EXPORT_FILENAME + ' (UTF-8 BOM · 엑셀 호환)');
   }
 
-  function resetAll() {
+  function clearAllState() {
+    state.files = [];
+    state.pendingFiles = [];
+    state.mappingFileId = null;
     state.grid = null; state.headers = []; state.mapping = null; state.mappingHits = {};
     state.txs = []; state.fileName = ''; state.source = ''; state.search = ''; state.filterCat = 'all';
-    state.autoMapping = true;
+    state.autoMapping = true; state.view = [];
+  }
+
+  function resetAll() {
+    clearAllState();
     var result = $('#result'); if (result) result.hidden = true;
     var panel = $('#mapping-panel'); if (panel) panel.hidden = true;
     var pastePanel = $('#paste-panel'); if (pastePanel) pastePanel.hidden = true;
@@ -1158,36 +1355,25 @@
     var pasteArea = $('#paste-area'); if (pasteArea) pasteArea.value = '';
     var searchEl = $('#search-input'); if (searchEl) searchEl.value = '';
     var filterEl = $('#filter-category'); if (filterEl) filterEl.value = 'all';
+    renderFileBar();
     var cls = $('#classifier'); if (cls) { try { cls.scrollIntoView({ block: 'start' }); } catch (e) { /* ignore */ } }
     showToast('내역을 모두 지웠어요. 브라우저 메모리에서도 사라졌습니다.');
   }
 
   function loadSample() {
+    clearAllState();
     var grid = parseDelimited(SAMPLE_CSV);
-    ingestGrid(grid, 'sample', '예시 내역 (카카오뱅크·카드 혼합 25건)');
+    var entry = makeFileEntry(grid, '예시 내역 (카카오뱅크·카드 혼합 25건)', '예시 내역', 'sample');
+    entry.txs = buildTransactions(grid, entry.headerIdx, entry.mapping, entry.sourceFile);
+    state.files.push(entry);
+    resetSearchFilter();
+    combineFiles();
+    closeMappingPanel();
+    var result = $('#result');
+    if (result) result.hidden = false;
+    renderAll();
+    try { if (result) result.scrollIntoView({ block: 'start' }); } catch (e) { /* ignore */ }
     showToast('예시 내역 25건을 자동 분류했어요');
-  }
-
-  function handleFile(file) {
-    if (!file) return;
-    var name = file.name || '내역';
-    var ext = (name.split('.').pop() || '').toLowerCase();
-    showToast('파일을 읽는 중…');
-    var readPromise = file.arrayBuffer();
-    readPromise.then(function (buf) {
-      if (ext === 'xlsx') {
-        return parseXlsxBuffer(buf).then(function (grid) {
-          ingestGrid(grid, 'xlsx', name);
-          showToast('엑셀 파일을 100% 브라우저에서 읽어 분류했어요');
-        });
-      }
-      var text = decodeText(buf);
-      var grid = parseDelimited(text);
-      ingestGrid(grid, 'file', name);
-      showToast('파일을 100% 브라우저에서 읽어 분류했어요');
-    }).catch(function (err) {
-      showToast('파일을 읽지 못했어요: ' + (err && err.message ? err.message : '형식을 확인해 주세요'));
-    });
   }
 
   function bindEvents() {
@@ -1206,10 +1392,56 @@
       });
       dropzone.addEventListener('drop', function (e) {
         var files = e.dataTransfer && e.dataTransfer.files;
-        if (files && files.length) handleFile(files[0]);
+        if (files && files.length) handleFiles(files);
       });
       fileInput.addEventListener('change', function () {
-        if (fileInput.files && fileInput.files.length) handleFile(fileInput.files[0]);
+        var picked = [];
+        if (fileInput.files) {
+          for (var i = 0; i < fileInput.files.length; i++) picked.push(fileInput.files[i]);
+        }
+        fileInput.value = '';
+        if (picked.length) handleFiles(picked);
+      });
+    }
+
+    var addFileBtn = $('#add-file-btn');
+    if (addFileBtn && fileInput) {
+      addFileBtn.addEventListener('click', function () { fileInput.click(); });
+    }
+
+    var loadedFiles = $('#loaded-files');
+    if (loadedFiles) {
+      loadedFiles.addEventListener('click', function (e) {
+        var target = e.target;
+        while (target && target !== loadedFiles && !(target.classList && target.classList.contains('file-chip-remove'))) {
+          target = target.parentNode;
+        }
+        if (target && target !== loadedFiles && target.classList) {
+          var fid = target.getAttribute('data-file-id');
+          if (fid) removeFile(fid);
+        }
+      });
+    }
+
+    var resultEl = $('#result');
+    if (resultEl) {
+      ['dragenter', 'dragover'].forEach(function (ev) {
+        resultEl.addEventListener(ev, function (e) {
+          if (e.dataTransfer && e.dataTransfer.types && Array.prototype.indexOf.call(e.dataTransfer.types, 'Files') !== -1) {
+            e.preventDefault();
+            resultEl.classList.add('dragover');
+          }
+        });
+      });
+      ['dragleave', 'drop'].forEach(function (ev) {
+        resultEl.addEventListener(ev, function (e) {
+          e.preventDefault();
+          resultEl.classList.remove('dragover');
+        });
+      });
+      resultEl.addEventListener('drop', function (e) {
+        var files = e.dataTransfer && e.dataTransfer.files;
+        if (files && files.length) handleFiles(files);
       });
     }
 
@@ -1238,8 +1470,18 @@
         var grid = parseDelimited(text);
         if (pastePanel) pastePanel.hidden = true;
         if (pasteToggle) pasteToggle.setAttribute('aria-expanded', 'false');
-        ingestGrid(grid, 'paste', '엑셀에서 붙여넣은 내역');
-        showToast('붙여넣은 내역을 분류했어요');
+        var status = addGridEntry(grid, '엑셀에서 붙여넣은 내역', '엑셀 붙여넣기', 'paste');
+        if (status === 'added') {
+          resetSearchFilter();
+          combineFiles();
+          var pasteResult = $('#result');
+          if (pasteResult) { pasteResult.hidden = false; renderAll(); }
+          showToast(state.files.length > 1
+            ? '붙여넣은 내역을 기존 합산에 이어 붙였어요 · 총 ' + state.txs.length + '건'
+            : '붙여넣은 내역을 분류했어요');
+        } else if (status === 'pending') {
+          openPendingMapping();
+        }
       });
     }
 
@@ -1258,22 +1500,55 @@
     var mappingApply = $('#mapping-apply');
     if (mappingApply) {
       mappingApply.addEventListener('click', function () {
-        if (!state.grid) return;
         var readSel = function (f) {
           var el = document.getElementById('map-' + f);
           if (!el) return null;
           var v = parseInt(el.value, 10);
           return isFinite(v) && v >= 0 ? v : null;
         };
-        state.mapping = {
+        var mapping = {
           date: readSel('date'), merchant: readSel('merchant'), amount: readSel('amount'),
           deposit: readSel('deposit'), memo: readSel('memo')
         };
-        state.autoMapping = false;
-        state.txs = buildTransactions(state.grid, state.headerIdx, state.mapping);
-        if (!state.txs.length) { showToast('이 매핑에서는 거래를 찾지 못했어요. 컬럼을 다시 확인해 주세요.'); return; }
+        var pendingIdx = -1;
+        for (var i = 0; i < state.pendingFiles.length; i++) {
+          if (state.pendingFiles[i].id === state.mappingFileId) { pendingIdx = i; break; }
+        }
+        if (pendingIdx >= 0) {
+          var entry = state.pendingFiles[pendingIdx];
+          var txs = buildTransactions(entry.grid, entry.headerIdx, mapping, entry.sourceFile);
+          if (!txs.length) { showToast('이 매핑에서는 거래를 찾지 못했어요. 컬럼을 다시 확인해 주세요.'); return; }
+          entry.mapping = mapping;
+          entry.autoMapping = false;
+          entry.txs = txs;
+          state.files.push(entry);
+          state.pendingFiles.splice(pendingIdx, 1);
+          resetSearchFilter();
+          combineFiles();
+          var resultP = $('#result');
+          if (resultP) { resultP.hidden = false; renderAll(); }
+          if (state.pendingFiles.length) {
+            openPendingMapping();
+          } else {
+            closeMappingPanel();
+            showToast('직접 지정한 매핑으로 분류했어요 · 총 ' + state.txs.length + '건');
+          }
+          return;
+        }
+        var target = null;
+        for (var j = 0; j < state.files.length; j++) {
+          if (state.files[j].id === state.mappingFileId) { target = state.files[j]; break; }
+        }
+        if (!target && state.files.length) target = state.files[state.files.length - 1];
+        if (!target) return;
+        var rebuilt = buildTransactions(target.grid, target.headerIdx, mapping, target.sourceFile);
+        if (!rebuilt.length) { showToast('이 매핑에서는 거래를 찾지 못했어요. 컬럼을 다시 확인해 주세요.'); return; }
+        target.mapping = mapping;
+        target.autoMapping = false;
+        target.txs = rebuilt;
+        combineFiles();
         var result = $('#result');
-        result.hidden = false;
+        if (result) result.hidden = false;
         renderAll();
         closeMappingPanel();
         showToast('직접 지정한 매핑으로 다시 분류했어요');
@@ -1283,8 +1558,10 @@
     var openMappingBtn = $('#open-mapping-btn');
     if (openMappingBtn) {
       openMappingBtn.addEventListener('click', function () {
-        if (!state.grid) return;
-        openMappingPanel('자동 인식된 컬럼입니다. 필요하면 바꿔서 다시 분류하세요.', true);
+        var target = state.files.length ? state.files[state.files.length - 1] : null;
+        if (!target && state.pendingFiles.length) target = state.pendingFiles[0];
+        if (!target) return;
+        openMappingPanelFor(target, '자동 인식된 컬럼입니다. 필요하면 바꿔서 다시 분류하세요.', true);
         var panel = $('#mapping-panel');
         if (panel) { try { panel.scrollIntoView({ block: 'center' }); } catch (e) { /* ignore */ } }
       });
@@ -1355,6 +1632,7 @@
     sampleCsv: SAMPLE_CSV,
     exportFilename: EXPORT_FILENAME,
     parseXlsxBuffer: parseXlsxBuffer,
+    deriveSourceLabel: deriveSourceLabel,
     getState: function () { return state; }
   };
 })(typeof window !== 'undefined' ? window : globalThis);

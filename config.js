@@ -11,10 +11,8 @@
       - 링크는 새 창(target="_blank", rel="noopener")으로 열립니다.
 
    3) 쿠팡 파트너스 슬롯 — coupangActive + coupangBanner
-      - 지금은 coupangActive: false (비활성 플레이스홀더) 상태입니다.
-      - 1팀이 전달한 쿠팡 파트너스 단축 링크를 coupangBanner.url 에 넣고
-        coupangActive: true 로 바꾸면 결과 표 아래에 배너가 표시되며,
-        공식 대가성 문구(disclosure)가 항상 함께 렌더링됩니다.
+      - 1팀(@limsumi58)이 전달한 쿠팡 파트너스 단축 링크로 활성(coupangActive: true) 상태입니다.
+      - 결과 표 아래에 배너가 표시되며, 공식 대가성 문구(disclosure)가 항상 함께 렌더링됩니다.
       - 링크는 새 창(target="_blank", rel="noopener sponsored")으로 열립니다.
       - coupangActive 가 false 거나 url 이 http(s) 주소가 아니면 배너를
         표시하지 않고 슬롯은 숨김 상태(data-slot-state="off")로 남습니다.
@@ -50,16 +48,16 @@ window.SPEND_CLASSIFIER_CONFIG = {
     rel: 'noopener'
   },
 
-  /* 쿠팡 파트너스 슬롯 — 기본 비활성, 1팀 전달 링크 대기 */
-  coupangActive: false,
+  /* 쿠팡 파트너스 슬롯 — 1팀(@limsumi58) 전달 링크로 활성 */
+  coupangActive: true,
   coupangBanner: {
-    enabled: false,
-    badge: '쿠팡 파트너스',
-    title: '카드 내역 정리하면서 함께 보는 2027 가계부',
-    description: '1년 날짜형 가계부로 카드·통장 지출을 한눈에 정리해 보세요. (1팀 전달 쿠팡 파트너스 링크 연결 대기 중)',
+    enabled: true,
+    badge: '쿠팡 파트너스 · 세무·절세 추천',
+    title: '한 권으로 끝내는 개인사업자 절세 공부 (2025 개정판)',
+    description: '카드·통장 내역 정리 끝냈다면, 사업자 경비·부가세·종합소득세 절세 포인트를 한 권으로 점검해 보세요.',
     imageUrl: '',
     ctaLabel: '쿠팡에서 보기',
-    url: '',
+    url: 'https://link.coupang.com/a/jDi9f0X2Ci',
     disclosure: '이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.'
   },
 

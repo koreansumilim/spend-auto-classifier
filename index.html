@@ -5,16 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#EEF3F9">
   <title>카드·통장 내역 1초 자동 분류기 | 세금·가계부 무료 정리</title>
-  <meta name="description" content="카드·통장 내역 CSV·엑셀 파일을 올리면 1초 만에 식비·교통·통신·쇼핑·접대·공과금으로 자동 분류! 프리랜서·사업자 세무 경비 모드와 생활 가계부 모드, UTF-8 BOM CSV 내보내기까지 100% 브라우저에서 무료로 정리하세요.">
-  <meta name="keywords" content="카드 내역 분류, 통장 내역 정리, 가계부 자동 분류, 사업자 경비 분류, 프리랜서 세무 정리, 경비 증빙 정리, 카드 명세서 엑셀, CSV 자동 분류, 통장 거래내역 분류, 1초 자동 분류기, 가계부 CSV, 무료 가계부">
+  <meta name="description" content="카드·통장 내역 CSV·엑셀 파일을 여러 카드사·통장별로 한꺼번에 올려 하나로 합산하고 1초 만에 식비·교통·통신·쇼핑·접대·공과금으로 자동 분류! 세무 경비 모드·생활 가계부 모드, 출처 포함 UTF-8 BOM CSV 내보내기까지 100% 브라우저에서 무료로 정리하세요.">
+  <meta name="keywords" content="카드 내역 분류, 통장 내역 정리, 카드 내역 합산, 여러 카드사 합산, 가계부 자동 분류, 사업자 경비 분류, 프리랜서 세무 정리, 경비 증빙 정리, 카드 명세서 엑셀, CSV 자동 분류, 통장 거래내역 분류, 1초 자동 분류기, 가계부 CSV, 무료 가계부">
   <meta name="author" content="내역분류기">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://koreansumilim.github.io/spend-auto-classifier/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="카드·통장 내역 1초 자동 분류기">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="카드·통장 내역 1초 자동 분류기 | 세금·가계부 무료 정리">
-  <meta property="og:description" content="카드·통장 CSV·엑셀 파일을 올리면 1초 만에 7개 카테고리로 자동 분류. 세무 경비 모드·생활 가계부 모드·UTF-8 BOM CSV 내보내기. 파일은 서버로 전송되지 않아요.">
+  <meta property="og:title" content="카드·통장 내역 1초 자동 분류기 | 여러 카드사 파일 합산·세금·가계부 무료 정리">
+  <meta property="og:description" content="신한·국민 등 여러 카드사·통장 CSV·엑셀 파일을 한꺼번에 올려 하나로 합산하고 1초 만에 7개 카테고리로 자동 분류. 세무 경비 모드·생활 가계부 모드·출처 포함 UTF-8 BOM CSV 내보내기. 파일은 서버로 전송되지 않아요.">
   <meta property="og:url" content="https://koreansumilim.github.io/spend-auto-classifier/">
   <meta property="og:image" content="https://koreansumilim.github.io/spend-auto-classifier/previews/og.png">
   <meta property="og:image:width" content="1200">
@@ -22,7 +22,7 @@
   <meta property="og:image:alt" content="카드·통장 내역 1초 자동 분류기 — 100% 브라우저 로컬 처리">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="카드·통장 내역 1초 자동 분류기">
-  <meta name="twitter:description" content="카드·통장 내역 CSV·엑셀을 올리면 1초 만에 자동 분류. 세무 경비·생활 가계부 모드, UTF-8 BOM CSV 내보내기. 100% 브라우저 처리.">
+  <meta name="twitter:description" content="여러 카드사·통장 내역 CSV·엑셀을 한꺼번에 올려 합산하고 1초 만에 자동 분류. 세무 경비·생활 가계부 모드, 출처 포함 UTF-8 BOM CSV 내보내기. 100% 브라우저 처리.">
   <meta name="twitter:image" content="https://koreansumilim.github.io/spend-auto-classifier/previews/og.png">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232F5A8A'/%3E%3Crect x='15' y='10' width='34' height='44' rx='7' fill='%23F3F8FC'/%3E%3Cpath d='M22 22h20M22 30h14M22 38h20M22 46h9' stroke='%232F5A8A' stroke-width='3.6' stroke-linecap='round'/%3E%3Ccircle cx='43' cy='30' r='6' fill='%231FA898'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css">
@@ -36,10 +36,11 @@
     "operatingSystem": "All",
     "browserRequirements": "Chrome, Edge, Safari, Firefox 최신 버전",
     "inLanguage": "ko",
-    "description": "카드·통장 내역 CSV·TSV·엑셀(.xlsx) 파일을 100% 브라우저에서 자동 분류하는 무료 웹툴. 식비·교통·통신·쇼핑·접대·공과금·기타 7개 카테고리, 세무 경비 모드와 생활 가계부 모드, UTF-8 BOM CSV 내보내기.",
+    "description": "여러 카드사·통장 내역 CSV·TSV·엑셀(.xlsx) 파일을 한꺼번에 올려 하나로 합산하고 100% 브라우저에서 자동 분류하는 무료 웹툴. 식비·교통·통신·쇼핑·접대·공과금·기타 7개 카테고리, 세무 경비 모드와 생활 가계부 모드, 출처 포함 UTF-8 BOM CSV 내보내기.",
     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
     "featureList": [
       "CSV·TSV·TXT·XLSX 파일 자동 분석 (EUC-KR 자동 인식)",
+      "여러 카드사·통장 파일 동시 업로드·추가 합산 및 파일별 제거",
       "신한·국민·삼성·현대·토스·카카오뱅크 등 흔한 헤더 자동 매핑 + 수동 컬럼 매핑",
       "7개 카테고리 키워드 자동 분류 및 드롭다운 즉시 재지정",
       "프리랜서·사업자 세무 경비 모드 / 생활 가계부 모드",
@@ -61,7 +62,12 @@
       {
         "@type": "Question",
         "name": "어떤 파일 형식을 지원하나요?",
-        "acceptedAnswer": { "@type": "Answer", "text": "CSV, TSV, TXT, 엑셀(.xlsx) 파일과 엑셀에서 복사한 표(붙여넣기)를 지원합니다. 신한·국민·삼성·현대·토스·카카오뱅크 등 흔한 카드·은행 헤더를 자동 인식하고, EUC-KR(CP949) 인코딩도 자동으로 읽습니다. 헤더가 낯설면 수동 컬럼 매핑으로 직접 지정할 수 있습니다." }
+        "acceptedAnswer": { "@type": "Answer", "text": "CSV, TSV, TXT, 엑셀(.xlsx) 파일과 엑셀에서 복사한 표(붙여넣기)를 지원합니다. 여러 파일을 한 번에 선택하거나 끌어다 놓아 카드사·통장별 내역을 합산할 수 있습니다. 신한·국민·삼성·현대·토스·카카오뱅크 등 흔한 카드·은행 헤더를 자동 인식하고, EUC-KR(CP949) 인코딩도 자동으로 읽습니다. 헤더가 낯설면 수동 컬럼 매핑으로 직접 지정할 수 있습니다." }
+      },
+      {
+        "@type": "Question",
+        "name": "여러 카드사·통장 파일을 한꺼번에 올려도 되나요?",
+        "acceptedAnswer": { "@type": "Answer", "text": "네. 파일 선택이나 드래그할 때 CSV·엑셀 파일을 여러 개 한꺼번에 고르면 카드사·통장별 내역을 하나로 합쳐 분류합니다. 결과 화면의 ‘+ 다른 카드사·통장 파일 추가’ 버튼으로 나중에 올린 파일도 기존 합산에 이어 붙이고, 불러온 파일 칩에서 특정 파일만 빼면 합계·차트가 바로 다시 계산됩니다. 각 거래에는 출처 카드사·파일명이 표시되고 내보낸 CSV에도 출처 열이 포함됩니다." }
       },
       {
         "@type": "Question",
@@ -81,7 +87,7 @@
       {
         "@type": "Question",
         "name": "내보낸 CSV가 엑셀에서 한글이 깨지지 않나요?",
-        "acceptedAnswer": { "@type": "Answer", "text": "UTF-8 BOM을 포함한 CSV(분류완료_가계부_세무정리.csv)로 내보내므로 한국어 엑셀에서 한글 깨짐 없이 바로 열립니다." }
+        "acceptedAnswer": { "@type": "Answer", "text": "UTF-8 BOM을 포함한 CSV(분류완료_가계부_세무정리.csv)로 출처·날짜·가맹점·금액·분류·세무 힌트·매칭 키워드·직접 수정·메모 열을 내보내므로 한국어 엑셀에서 한글 깨짐 없이 바로 열립니다." }
       },
       {
         "@type": "Question",
@@ -125,7 +131,7 @@
         <div class="hero-copy">
           <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>카드·통장 내역 · 세금·가계부 정리</p>
           <h1 id="hero-title">카드·통장 내역,<br>1초 만에 <span class="highlight">자동 분류</span> 끝.</h1>
-          <p class="hero-sub">CSV·엑셀 파일을 올리면 가맹점 이름을 읽고 <strong>식비·교통·통신·쇼핑·접대·공과금</strong>으로 알아서 나눠요. 프리랜서·사업자 세무 경비 정리부터 생활 가계부까지 한 번에.</p>
+          <p class="hero-sub">CSV·엑셀 파일을 올리면 가맹점 이름을 읽고 <strong>식비·교통·통신·쇼핑·접대·공과금</strong>으로 알아서 나눠요. <strong>여러 카드사·통장 파일을 한꺼번에 올려도 하나로 취합</strong>해서 분류하고, 프리랜서·사업자 세무 경비 정리부터 생활 가계부까지 한 번에.</p>
 
           <div class="privacy-banner" id="privacy-banner" role="note" aria-label="개인정보 보호 안내">
             <span class="privacy-lock" aria-hidden="true">
@@ -139,6 +145,7 @@
 
           <ul class="trust-list">
             <li><span class="trust-badge" aria-hidden="true">✓</span>신한·국민·삼성·현대·토스·카카오뱅크 헤더 자동 인식</li>
+            <li><span class="trust-badge" aria-hidden="true">✓</span>여러 카드사·통장 파일 한꺼번에 취합 · 파일별 출처 표시 · 파일 하나만 빼기</li>
             <li><span class="trust-badge" aria-hidden="true">✓</span>EUC-KR(CP949) 인코딩 · 엑셀(.xlsx) · 붙여넣기 지원</li>
             <li><span class="trust-badge" aria-hidden="true">✓</span>UTF-8 BOM CSV로 내보내 한국 엑셀에서 바로 열림</li>
           </ul>
@@ -204,7 +211,7 @@
         <div class="section-head">
           <p class="section-kicker">STEP 1 · 내역 올리기</p>
           <h2 id="classifier-title">내역 올리면 <span class="highlight">1초 자동 분류</span></h2>
-          <p class="section-sub">파일을 끌어다 놓거나, 엑셀에서 복사해 붙여넣거나, 예시 내역으로 바로 체험해 보세요.</p>
+          <p class="section-sub">파일을 끌어다 놓거나, 엑셀에서 복사해 붙여넣거나, 예시 내역으로 바로 체험해 보세요. 여러 카드사·통장 파일을 한 번에 골라 하나로 합산할 수 있어요.</p>
         </div>
 
         <div class="upload-card">
@@ -212,9 +219,9 @@
             <span class="dz-icon" aria-hidden="true">
               <svg viewBox="0 0 48 48" width="44" height="44"><rect x="6" y="9" width="36" height="30" rx="7" fill="#E7F0FA" stroke="#345C8C" stroke-width="2"/><path d="M16 19h16M16 25h10" stroke="#345C8C" stroke-width="2.4" stroke-linecap="round"/><path d="M31 31l-3.4-3.4M31 31l3.4-3.4M31 31v-7" fill="none" stroke="#1FA898" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </span>
-            <p class="dz-title">내역 파일을 여기로 끌어다 놓거나 <span>클릭해서 선택</span></p>
-            <p class="dz-sub">CSV · TSV · TXT · 엑셀(.xlsx) · EUC-KR 자동 인식 · 헤더 자동 매핑</p>
-            <input type="file" id="file-input" class="visually-hidden" accept=".csv,.tsv,.txt,.xlsx,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" aria-label="내역 파일 선택">
+            <p class="dz-title">내역 파일을 여기로 끌어다 놓거나 <span>클릭해서 선택</span> (여러 파일 동시에 가능)</p>
+            <p class="dz-sub">CSV · TSV · TXT · 엑셀(.xlsx) · EUC-KR 자동 인식 · 헤더 자동 매핑 · 여러 카드사·통장 파일 한꺼번에 취합</p>
+            <input type="file" id="file-input" class="visually-hidden" multiple accept=".csv,.tsv,.txt,.xlsx,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" aria-label="내역 파일 선택 (여러 파일 가능)">
           </div>
 
           <div class="quick-actions">
@@ -239,6 +246,7 @@
             <span class="chip">토스뱅크</span>
             <span class="chip">카카오뱅크</span>
             <span class="chip">CSV · TSV · XLSX</span>
+            <span class="chip chip-multi">여러 파일 합산</span>
             <span class="chip chip-privacy">서버 전송 없음</span>
           </div>
         </div>
@@ -288,6 +296,16 @@
               <button class="btn btn-ghost btn-sm" type="button" id="reset-btn">처음부터 다시</button>
             </div>
           </div>
+
+          <!-- 불러온 파일 칩 바 + 다른 카드사·통장 파일 추가 -->
+          <div class="file-bar" id="file-bar" hidden>
+            <div class="file-bar-head">
+              <span class="file-bar-label">현재 합산된 파일 <strong id="file-count">0</strong>개</span>
+              <button class="btn btn-add-file" type="button" id="add-file-btn"><span aria-hidden="true">+</span> 다른 카드사·통장 파일 추가</button>
+            </div>
+            <ul class="loaded-files" id="loaded-files" aria-label="현재 합산된 파일 목록"></ul>
+          </div>
+
           <p class="mode-note" id="mode-note">세무 경비 모드 — 거래마다 공제 가능·주의 힌트와 세무 증빙 참고 합계를 함께 보여드려요.</p>
 
           <!-- 요약 카드 4장 -->
@@ -345,7 +363,7 @@
             <div class="table-toolbar">
               <label class="search-wrap" for="search-input">
                 <span class="search-icon" aria-hidden="true">🔍</span>
-                <input type="search" id="search-input" placeholder="가맹점·분류 검색 (예: 스타벅스, 공과금)" autocomplete="off">
+                <input type="search" id="search-input" placeholder="가맹점·분류·출처 검색 (예: 스타벅스, 공과금, 국민카드)" autocomplete="off">
               </label>
               <label class="filter-wrap" for="filter-category">
                 <span>분류 필터</span>
@@ -367,6 +385,7 @@
                 <thead>
                   <tr>
                     <th scope="col">날짜</th>
+                    <th scope="col">출처</th>
                     <th scope="col">가맹점 · 적요</th>
                     <th scope="col" class="num">금액</th>
                     <th scope="col">자동 분류 근거</th>
@@ -404,7 +423,7 @@
         <div class="section-head">
           <p class="section-kicker">HOW IT WORKS</p>
           <h2 id="how-title">내역 준비부터 CSV 완성까지 <span class="highlight">3단계</span></h2>
-          <p class="section-sub">카드사·은행 홈페이지나 앱에서 내역을 CSV·엑셀로 내려받아 올리기만 하면 됩니다.</p>
+          <p class="section-sub">카드사·은행 홈페이지나 앱에서 내역을 CSV·엑셀로 내려받아 올리기만 하면 됩니다. 여러 카드사·통장 파일을 한꺼번에 올려도 자동으로 하나로 취합돼요.</p>
         </div>
         <ol class="step-grid">
           <li class="step-card">
@@ -415,7 +434,7 @@
           <li class="step-card">
             <span class="step-no">02</span>
             <h3>올리면 1초 만에 자동 분류</h3>
-            <p>파일을 끌어다 놓으면 날짜·가맹점·금액 컬럼을 자동으로 찾고, 가맹점 키워드로 7개 카테고리에 나눠요. 헤더가 낯설면 <strong>직접 컬럼 지정</strong>도 가능해요.</p>
+            <p>파일을 끌어다 놓으면 날짜·가맹점·금액 컬럼을 자동으로 찾고, 가맹점 키워드로 7개 카테고리에 나눠요. 여러 파일을 한꺼번에 올리거나 <strong>+ 다른 카드사·통장 파일 추가</strong>로 이어 붙여도 하나로 합산되고, 헤더가 낯설면 <strong>직접 컬럼 지정</strong>도 가능해요.</p>
           </li>
           <li class="step-card">
             <span class="step-no">03</span>
@@ -495,7 +514,11 @@
           </details>
           <details>
             <summary>어떤 파일 형식을 지원하나요?</summary>
-            <p>CSV, TSV, TXT, 엑셀(.xlsx) 파일과 엑셀에서 복사한 표(붙여넣기)를 지원합니다. 신한·국민·삼성·현대·토스·카카오뱅크 등 흔한 카드·은행 헤더를 자동 인식하고, EUC-KR(CP949) 인코딩도 자동으로 읽습니다. 헤더가 낯설면 수동 컬럼 매핑으로 직접 지정할 수 있습니다.</p>
+            <p>CSV, TSV, TXT, 엑셀(.xlsx) 파일과 엑셀에서 복사한 표(붙여넣기)를 지원합니다. 여러 파일을 한 번에 선택하거나 끌어다 놓아 카드사·통장별 내역을 합산할 수 있습니다. 신한·국민·삼성·현대·토스·카카오뱅크 등 흔한 카드·은행 헤더를 자동 인식하고, EUC-KR(CP949) 인코딩도 자동으로 읽습니다. 헤더가 낯설면 수동 컬럼 매핑으로 직접 지정할 수 있습니다.</p>
+          </details>
+          <details>
+            <summary>여러 카드사·통장 파일을 한꺼번에 올려도 되나요?</summary>
+            <p>네. 파일 선택이나 드래그할 때 CSV·엑셀 파일을 여러 개 한꺼번에 고르면 카드사·통장별 내역을 하나로 합쳐 분류합니다. 결과 화면의 ‘+ 다른 카드사·통장 파일 추가’ 버튼으로 나중에 올린 파일도 기존 합산에 이어 붙이고, 불러온 파일 칩에서 특정 파일만 빼면 합계·차트가 바로 다시 계산됩니다. 각 거래에는 출처 카드사·파일명이 표시되고 내보낸 CSV에도 출처 열이 포함됩니다.</p>
           </details>
           <details>
             <summary>엑셀에서 복사한 내용을 그대로 붙여넣어도 되나요?</summary>
@@ -511,7 +534,7 @@
           </details>
           <details>
             <summary>내보낸 CSV가 엑셀에서 한글이 깨지지 않나요?</summary>
-            <p>UTF-8 BOM을 포함한 CSV(<code>분류완료_가계부_세무정리.csv</code>)로 내보내므로 한국어 엑셀에서 한글 깨짐 없이 바로 열립니다.</p>
+            <p>UTF-8 BOM을 포함한 CSV(<code>분류완료_가계부_세무정리.csv</code>)로 출처·날짜·가맹점·금액·분류·세무 힌트·매칭 키워드·직접 수정·메모 열을 내보내므로 한국어 엑셀에서 한글 깨짐 없이 바로 열립니다.</p>
           </details>
           <details>
             <summary>입금·이체 내역도 분류되나요?</summary>
