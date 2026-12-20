@@ -12,7 +12,8 @@
 
    3) 쿠팡 파트너스 슬롯 — coupangActive + coupangMidBanner(중간) + coupangBanner(하단)
       - 1팀(@limsumi58)이 전달한 쿠팡 파트너스 단축 링크로 활성(coupangActive: true) 상태입니다.
-      - coupangMidBanner — 결과 요약·차트 바로 아래(표 위)에 노출되는 은은한 추천 카드.
+      - coupangMidBanner — 업로드 카드 바로 아래에 첫 로드부터 항상 노출되는 팁 카드
+        (사이트 팔레트에 맞춘 네이티브 카드 · 카드 전체가 링크 · 아래에 조용한 쿠팡 파트너스 고지 문구).
       - coupangBanner — 결과 표 아래(페이지 하단 슬롯)에 노출되는 배너.
       - 공식 대가성 문구(disclosure)가 항상 함께 렌더링됩니다.
       - 링크는 새 창(target="_blank", rel="noopener sponsored")으로 열립니다.
@@ -53,14 +54,13 @@ window.SPEND_CLASSIFIER_CONFIG = {
   /* 쿠팡 파트너스 슬롯 — 1팀(@limsumi58) 전달 링크로 활성 (중간·하단 공통 스위치) */
   coupangActive: true,
 
-  /* 쿠팡 파트너스 중간 추천 카드 — 결과 요약·차트 바로 아래(표 위), coupangActive로 함께 제어 */
+  /* 쿠팡 파트너스 중간 추천 카드 — 업로드 카드 바로 아래 · 첫 로드부터 항상 노출 · 네이티브 팁 카드, coupangActive로 함께 제어 */
   coupangMidBanner: {
     enabled: true,
-    badge: '쿠팡 파트너스 · 세무·절세 추천',
-    title: '한 권으로 끝내는 개인사업자 절세 공부 (2025 개정판)',
-    description: '카드·통장 내역 정리 끝냈다면, 사업자 경비·부가세·종합소득세 절세 포인트를 한 권으로 점검해 보세요.',
-    imageUrl: '',
-    ctaLabel: '쿠팡에서 보기',
+    kicker: '📌 실무에서 많이 쓰는 참고 도서',
+    title: '경비·공제 기준이 헷갈릴 때 옆에 두면 좋은 절세 입문서',
+    description: '한 권으로 끝내는 개인사업자 절세 공부 (2025 개정판) — 사업 경비와 공제 항목을 정리할 때 같이 보기 좋은 책이에요.',
+    ctaLabel: '도서 살펴보기',
     url: 'https://link.coupang.com/a/jDi9f0X2Ci',
     disclosure: '이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.'
   },
