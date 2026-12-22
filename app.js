@@ -685,6 +685,47 @@
 
   /* ---- config 슬롯 렌더 ---- */
   function renderSlots() {
+    /* 함께 보면 좋은 실전 가이드 — 2팀 전자책 (결과 영역 아래 · 자사 전자책 안내 카드) */
+    var eg = CONFIG.ebookGuide || {};
+    var egSlot = document.getElementById('ebook-guide-slot');
+    if (egSlot) {
+      var egUrl = String(eg.url || '');
+      if (eg.enabled && /^https?:\/\//.test(egUrl)) {
+        egSlot.hidden = false;
+        egSlot.setAttribute('data-slot-state', 'active');
+        var egPoints = Array.isArray(eg.points) && eg.points.length
+          ? '<ul class="book-guide-points" aria-label="핵심 구성">' + eg.points.map(function (pt) { return '<li>' + escapeHtml(pt) + '</li>'; }).join('') + '</ul>'
+          : '';
+        egSlot.innerHTML =
+          '<article class="book-guide" id="ebook-guide-card" aria-labelledby="ebook-guide-title">' +
+            '<div class="book-guide-cover" aria-hidden="true">' +
+              (eg.coverKicker ? '<span class="book-guide-cover-kicker">' + escapeHtml(eg.coverKicker) + '</span>' : '') +
+              '<strong class="book-guide-cover-title">' + escapeHtml(eg.coverTitle || eg.title || '') + '</strong>' +
+              (eg.coverAuthor ? '<span class="book-guide-cover-author">' + escapeHtml(eg.coverAuthor) + '</span>' : '') +
+            '</div>' +
+            '<div class="book-guide-body">' +
+              '<span class="book-guide-kicker">' + escapeHtml(eg.kicker || '함께 보면 좋은 실전 가이드') + '</span>' +
+              '<h2 class="book-guide-title" id="ebook-guide-title">' + escapeHtml(eg.title || '') + '</h2>' +
+              '<p class="book-guide-desc">' + escapeHtml(eg.description || '') + '</p>' +
+              egPoints +
+              '<div class="book-guide-foot">' +
+                '<p class="book-guide-meta">' +
+                  (eg.price ? '<strong class="book-guide-price">' + escapeHtml(eg.price) + '</strong>' : '') +
+                  (eg.priceNote ? '<span class="book-guide-note">' + escapeHtml(eg.priceNote) + '</span>' : '') +
+                '</p>' +
+                '<a class="btn btn-primary" id="ebook-guide-cta" href="' + escapeHtml(egUrl) + '" target="_blank" rel="' + escapeHtml(eg.rel || 'noopener') + '">' +
+                  escapeHtml(eg.ctaLabel || '살펴보기') +
+                '</a>' +
+              '</div>' +
+            '</div>' +
+          '</article>';
+      } else {
+        egSlot.hidden = true;
+        egSlot.setAttribute('data-slot-state', 'off');
+        egSlot.innerHTML = '';
+      }
+    }
+
     /* AI 부수익 1분 진단기 배너 */
     var ai = CONFIG.aiFinderBanner || {};
     var aiSlot = document.getElementById('ai-finder-slot');

@@ -20,7 +20,13 @@
       - coupangActive 가 false 거나 url 이 http(s) 주소가 아니면 배너를
         표시하지 않고 슬롯은 숨김 상태(data-slot-state="off")로 남습니다.
 
-   4) 애드센스(AdSense) 준비 슬롯 — adsense
+   4) 함께 보면 좋은 실전 가이드 — ebookGuide (2팀 임출판 전자책)
+      - 결과 영역 아래(결과 카드 바로 밑 · 광고 슬롯 위)에 사이트 팔레트의 에디터 가이드 카드로 노출됩니다.
+      - 쿠팡 파트너스 슬롯·AI 진단기 배너와 분리된 자사 전자책 안내 카드이며,
+        링크는 새 창(target="_blank", rel="noopener")으로 엽니다.
+      - enabled: true + url 입력 시 노출됩니다.
+
+   5) 애드센스(AdSense) 준비 슬롯 — adsense
       - enabled: true + client(ca-pub-...) + slot 입력 시 결과 표 아래의
         깨끗한 광고 컨테이너(#ad-container)에 <ins class="adsbygoogle"> 가
         렌더링됩니다. 기본은 false(숨김)라 외부 스크립트를 불러오지 않습니다.
@@ -49,6 +55,23 @@ window.SPEND_CLASSIFIER_CONFIG = {
     ctaLabel: '1분 무료 진단 해보기',
     url: 'https://koreansumilim.github.io/ai-income-finder/',
     rel: 'noopener'
+  },
+
+  /* 함께 보면 좋은 실전 가이드 — 2팀 임출판(@limsumi71) 크티 PDF 워크북 (결과 영역 아래 · 카드형 에디터 가이드) */
+  ebookGuide: {
+    enabled: true,
+    kicker: '함께 보면 좋은 실전 가이드',
+    title: '2027년 1월 무지출 챌린지',
+    description: '분류한 내역에서 줄일 곳을 찾았다면, 2027년 1월 한 달을 하루 한 칸씩 채우는 무지출 챌린지 워크북으로 이어가 보세요. 31일 스탬프 캘린더, 고정비·구독 점검표, 충동구매 72시간 보류함, 1월 결산·회고까지 담았어요. 굿노트에 불러 펜으로 쓰거나 A4로 인쇄해도 됩니다.',
+    points: ['31일 무지출 스탬프 캘린더', '고정비·구독 점검표', '72시간 보류함·1월 결산'],
+    price: '4,900원',
+    priceNote: '크티 PDF 워크북 · A4 18쪽 · 굿노트·인쇄 겸용 · 구매 즉시 다운로드',
+    ctaLabel: '워크북 살펴보기',
+    url: 'https://ctee.kr/item/store/134192',
+    rel: 'noopener',
+    coverKicker: 'A4 PDF · 18쪽',
+    coverTitle: '2027년 1월 무지출 챌린지',
+    coverAuthor: 'KJI 출판'
   },
 
   /* 쿠팡 파트너스 슬롯 — 1팀(@limsumi58) 전달 링크로 활성 (중간·하단 공통 스위치) */

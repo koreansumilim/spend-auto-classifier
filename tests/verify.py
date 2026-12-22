@@ -56,6 +56,11 @@ MID_COUPANG_KICKER = "📌 실무에서 많이 쓰는 참고 도서"
 MID_COUPANG_TITLE = "경비·공제 기준이 헷갈릴 때 옆에 두면 좋은 절세 입문서"
 MID_COUPANG_DESC = "한 권으로 끝내는 개인사업자 절세 공부 (2025 개정판) — 사업 경비와 공제 항목을 정리할 때 같이 보기 좋은 책이에요."
 MID_COUPANG_CTA = "도서 살펴보기"
+# 함께 보면 좋은 실전 가이드 (2팀 임출판 크티 PDF 워크북 · 결과 영역 아래)
+EBOOK_GUIDE_URL = "https://ctee.kr/item/store/134192"
+EBOOK_GUIDE_TITLE = "2027년 1월 무지출 챌린지"
+EBOOK_GUIDE_PRICE = "4,900원"
+EBOOK_GUIDE_CTA = "워크북 살펴보기"
 CSV_HEADER = "날짜,출처,가맹점,금액(원),분류,세무 힌트,매칭 키워드,직접 수정,메모"
 
 BUNDLED_LIBS = "/workspace/.local/chromium-deps/root/usr/lib/x86_64-linux-gnu"
@@ -373,6 +378,11 @@ def run_live(browser):
               and COUPANG_TITLE in cfg and COUPANG_URL in cfg
               and OFFICIAL_COUPANG_DISCLOSURE in cfg and "2027 가계부" not in cfg,
               "config.js 200")
+        check("live.config_ebook",
+              "라이브 config.js: ebookGuide(2팀 전자책) 활성 · 제목·가격·링크",
+              "ebookGuide:" in cfg and EBOOK_GUIDE_TITLE in cfg and EBOOK_GUIDE_URL in cfg
+              and EBOOK_GUIDE_PRICE in cfg and "enabled: true" in cfg,
+              "ebookGuide → " + EBOOK_GUIDE_URL)
 
         ctx = browser.new_context(viewport={"width": 1280, "height": 900}, device_scale_factor=1)
         ctx.add_init_script(NO_SMOOTH_SCROLL)
@@ -418,6 +428,18 @@ def run_live(browser):
             cmRel: document.getElementById('coupang-mid-card') ? document.getElementById('coupang-mid-card').getAttribute('rel') : '',
             cmCta: document.getElementById('coupang-mid-cta') ? document.getElementById('coupang-mid-cta').textContent.trim() : '',
             cmDisclosure: document.getElementById('coupang-mid-disclosure') ? document.getElementById('coupang-mid-disclosure').textContent : '',
+            eg: document.querySelector('#ebook-guide-slot') ? document.querySelector('#ebook-guide-slot').getAttribute('data-slot-state') : '',
+            egTag: document.querySelector('#ebook-guide-card') ? document.querySelector('#ebook-guide-card').tagName : '',
+            egKicker: document.querySelector('#ebook-guide-card .book-guide-kicker') ? document.querySelector('#ebook-guide-card .book-guide-kicker').textContent : '',
+            egTitle: document.getElementById('ebook-guide-title') ? document.getElementById('ebook-guide-title').textContent : '',
+            egPrice: document.querySelector('#ebook-guide-card .book-guide-price') ? document.querySelector('#ebook-guide-card .book-guide-price').textContent : '',
+            egNote: document.querySelector('#ebook-guide-card .book-guide-note') ? document.querySelector('#ebook-guide-card .book-guide-note').textContent : '',
+            egPoints: Array.from(document.querySelectorAll('#ebook-guide-card .book-guide-points li')).map(x => x.textContent),
+            egHref: document.getElementById('ebook-guide-cta') ? document.getElementById('ebook-guide-cta').getAttribute('href') : '',
+            egTarget: document.getElementById('ebook-guide-cta') ? document.getElementById('ebook-guide-cta').getAttribute('target') : '',
+            egRel: document.getElementById('ebook-guide-cta') ? document.getElementById('ebook-guide-cta').getAttribute('rel') : '',
+            egCta: document.getElementById('ebook-guide-cta') ? document.getElementById('ebook-guide-cta').textContent.trim() : '',
+            egText: document.getElementById('ebook-guide-card') ? document.getElementById('ebook-guide-card').textContent : '',
         })""")
         metrics["live_desktop"] = vals
         check("live.sample", "라이브 샘플 분류: 995,000원·24건·공과금·세무 증빙 755,100원·25행·출처 '예시 내역'",
@@ -426,9 +448,9 @@ def run_live(browser):
               and len(vals["sources"]) == 25 and all(x == "예시 내역" for x in vals["sources"])
               and len(vals["chips"]) == 1 and "예시 내역" in vals["chips"][0],
               json.dumps({k: vals[k] for k in ("total", "count", "top", "tax", "rows")}, ensure_ascii=False))
-        check("live.slots", "라이브 슬롯: AI 진단기 active · 쿠팡(중간·하단) active",
-              vals["ai"] == "active" and vals["aiHref"] == AI_FINDER_URL and vals["cp"] == "active" and vals["cm"] == "active",
-              f"ai={vals['ai']} cp={vals['cp']} cm={vals['cm']}")
+        check("live.slots", "라이브 슬롯: AI 진단기 active · 쿠팡(중간·하단) active · 전자책 가이드 active",
+              vals["ai"] == "active" and vals["aiHref"] == AI_FINDER_URL and vals["cp"] == "active" and vals["cm"] == "active" and vals["eg"] == "active",
+              f"ai={vals['ai']} cp={vals['cp']} cm={vals['cm']} eg={vals['eg']}")
         check("live.coupang_banner",
               "라이브 쿠팡 배너(하단): 실제 상품명·단축 링크(_blank/noopener sponsored)·공식 대가성 문구",
               vals["cpTitle"] == COUPANG_TITLE and vals["cpHref"] == COUPANG_URL
@@ -444,6 +466,15 @@ def run_live(browser):
               and vals["cmTarget"] == "_blank" and "noopener" in vals["cmRel"] and "sponsored" in vals["cmRel"]
               and vals["cmCta"] == MID_COUPANG_CTA + " →" and vals["cmDisclosure"] == OFFICIAL_COUPANG_DISCLOSURE,
               f"{vals['cmTitle']} · {vals['cmHref']}")
+        check("live.ebook_guide",
+              "라이브 전자책 가이드 카드(2팀): 제목·가격·구성칩·CTA·링크(_blank/noopener · 비스폰서) · 쿠팡 파트너스 문구 없음",
+              vals["egTag"] == "ARTICLE" and vals["egKicker"] == "함께 보면 좋은 실전 가이드"
+              and vals["egTitle"] == EBOOK_GUIDE_TITLE and vals["egPrice"] == EBOOK_GUIDE_PRICE
+              and "크티 PDF 워크북" in vals["egNote"] and len(vals["egPoints"]) == 3
+              and vals["egCta"] == EBOOK_GUIDE_CTA and vals["egHref"] == EBOOK_GUIDE_URL
+              and vals["egTarget"] == "_blank" and vals["egRel"] == "noopener"
+              and "쿠팡 파트너스" not in vals["egText"],
+              f"{vals['egTitle']} · {vals['egHref']} · {vals['egRel']}")
         page.evaluate("() => document.querySelector('#result').scrollIntoView({block:'start'})")
         page.wait_for_timeout(200)
         page.screenshot(path=os.path.join(PREVIEWS, "live_desktop_result.png"))
@@ -804,6 +835,18 @@ def main():
               "config.js siteUrl이 배포 주소(koreansumilim.github.io/spend-auto-classifier/)",
               re.search(r"siteUrl:\s*'https://koreansumilim\.github\.io/spend-auto-classifier/'", config_js) is not None,
               "siteUrl OK")
+        eg_m = re.search(r"ebookGuide:\s*\{([\s\S]*?)\n\s*\}", config_js)
+        eg_block = eg_m.group(1) if eg_m else ""
+        check("config.ebook_guide_active",
+              "config.js ebookGuide 라이브 활성(enabled:true) + 2팀 전자책 제목·가격·링크·CTA·noopener(비스폰서)",
+              bool(eg_block) and "enabled: true" in eg_block
+              and ("title: '" + EBOOK_GUIDE_TITLE + "'") in eg_block
+              and ("price: '" + EBOOK_GUIDE_PRICE + "'") in eg_block
+              and ("url: '" + EBOOK_GUIDE_URL + "'") in eg_block
+              and ("ctaLabel: '" + EBOOK_GUIDE_CTA + "'") in eg_block
+              and "rel: 'noopener'" in eg_block and "sponsored" not in eg_block
+              and "disclosure:" not in eg_block,
+              "ebookGuide → " + EBOOK_GUIDE_URL)
 
         with urllib.request.urlopen(base_url + "robots.txt", timeout=5) as r:
             robots_txt = r.read().decode("utf-8", "ignore")
@@ -914,6 +957,25 @@ def main():
                                 cmRect: (() => { const el = document.getElementById('coupang-mid-card'); if (!el) return null; const r = el.getBoundingClientRect(); return {top: Math.round(r.top + window.scrollY), bottom: Math.round(r.bottom + window.scrollY), w: Math.round(r.width), h: Math.round(r.height)}; })(),
                                 uploadRect: (() => { const el = q('.upload-card'); if (!el) return null; const r = el.getBoundingClientRect(); return {top: Math.round(r.top + window.scrollY), bottom: Math.round(r.bottom + window.scrollY), w: Math.round(r.width), h: Math.round(r.height)}; })(),
                                 cmInsideResult: (() => { const el = document.getElementById('coupang-mid-card'); const res = document.getElementById('result'); return !!(el && res && res.contains(el)); })(),
+                                egHidden: document.getElementById('ebook-guide-slot').hidden,
+                                egState: document.getElementById('ebook-guide-slot').getAttribute('data-slot-state'),
+                                egTag: document.querySelector('#ebook-guide-card') ? document.querySelector('#ebook-guide-card').tagName : '',
+                                egKicker: q('#ebook-guide-card .book-guide-kicker') ? q('#ebook-guide-card .book-guide-kicker').textContent : '',
+                                egTitle: document.getElementById('ebook-guide-title') ? document.getElementById('ebook-guide-title').textContent : '',
+                                egDesc: q('#ebook-guide-card .book-guide-desc') ? q('#ebook-guide-card .book-guide-desc').textContent : '',
+                                egPoints: Array.from(document.querySelectorAll('#ebook-guide-card .book-guide-points li')).map(x => x.textContent),
+                                egPrice: q('#ebook-guide-card .book-guide-price') ? q('#ebook-guide-card .book-guide-price').textContent : '',
+                                egNote: q('#ebook-guide-card .book-guide-note') ? q('#ebook-guide-card .book-guide-note').textContent : '',
+                                egCta: document.getElementById('ebook-guide-cta') ? document.getElementById('ebook-guide-cta').textContent.trim() : '',
+                                egHref: document.getElementById('ebook-guide-cta') ? document.getElementById('ebook-guide-cta').getAttribute('href') : '',
+                                egTarget: document.getElementById('ebook-guide-cta') ? document.getElementById('ebook-guide-cta').getAttribute('target') : '',
+                                egRel: document.getElementById('ebook-guide-cta') ? document.getElementById('ebook-guide-cta').getAttribute('rel') : '',
+                                egText: document.getElementById('ebook-guide-card') ? document.getElementById('ebook-guide-card').textContent : '',
+                                egVisible: !!(q('#ebook-guide-card') && q('#ebook-guide-card').offsetParent !== null),
+                                egRect: (() => { const el = document.getElementById('ebook-guide-card'); if (!el) return null; const r = el.getBoundingClientRect(); return {x: Math.round(r.x), top: Math.round(r.top + window.scrollY), bottom: Math.round(r.bottom + window.scrollY), w: Math.round(r.width), h: Math.round(r.height)}; })(),
+                                egInsideResult: (() => { const el = document.getElementById('ebook-guide-card'); const res = document.getElementById('result'); return !!(el && res && res.contains(el)); })(),
+                                egAfterResult: (() => { const el = document.getElementById('ebook-guide-slot'); const res = document.getElementById('result'); return !!(el && res && (res.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING)); })(),
+                                egBeforeSlots: (() => { const el = document.getElementById('ebook-guide-slot'); const sl = document.getElementById('slots'); return !!(el && sl && (el.compareDocumentPosition(sl) & Node.DOCUMENT_POSITION_FOLLOWING)); })(),
                                 adHidden: ad.hidden, adReady: ad.getAttribute('data-ad-ready'), adSlotName: ad.getAttribute('data-ad-slot'), adHtml: ad.innerHTML
                             };
                         })(),
@@ -930,7 +992,7 @@ def main():
                             fileBarHidden: q('#file-bar').hidden,
                             addFileBtnText: q('#add-file-btn') ? q('#add-file-btn').innerText.replace(/\\s+/g, ' ').trim() : '',
                             tableHeaders: Array.from(document.querySelectorAll('#ledger-table thead th')).map(th => th.textContent.trim()),
-                            ids: ['dropzone','file-input','paste-toggle','paste-panel','paste-area','paste-run','sample-btn','mapping-panel','map-date','map-merchant','map-amount','map-deposit','map-memo','mapping-apply','result','summary-grid','sum-total','sum-count','sum-topcat','sum-tax','donut','bar-list','tx-body','search-input','filter-category','export-btn','reset-btn','file-bar','loaded-files','file-count','add-file-btn','ai-finder-slot','coupang-banner-slot','coupang-mid-slot','ad-container'].filter(id => !document.getElementById(id))
+                            ids: ['dropzone','file-input','paste-toggle','paste-panel','paste-area','paste-run','sample-btn','mapping-panel','map-date','map-merchant','map-amount','map-deposit','map-memo','mapping-apply','result','summary-grid','sum-total','sum-count','sum-topcat','sum-tax','donut','bar-list','tx-body','search-input','filter-category','export-btn','reset-btn','file-bar','loaded-files','file-count','add-file-btn','ai-finder-slot','coupang-banner-slot','coupang-mid-slot','ad-container','ebook-guide-slot'].filter(id => !document.getElementById(id))
                         }
                     };
                 }"""
@@ -985,7 +1047,7 @@ def main():
                   seo["initial"]["resultHidden"] is True and seo["initial"]["mappingHidden"] is True
                   and seo["initial"]["pasteHidden"] is True and seo["initial"]["taxChecked"] is True,
                   json.dumps(seo["initial"], ensure_ascii=False)[:100])
-            check("initial.ids", "필수 DOM id 37개 모두 존재 · 파일 입력 accept/multiple · 드롭존 role/tabindex · 파일 칩 바 초기 숨김",
+            check("initial.ids", "필수 DOM id 38개 모두 존재 · 파일 입력 accept/multiple · 드롭존 role/tabindex · 파일 칩 바 초기 숨김",
                   not seo["initial"]["ids"] and ".csv" in seo["initial"]["fileInputAccept"] and ".xlsx" in seo["initial"]["fileInputAccept"]
                   and seo["initial"]["fileInputMultiple"] is True
                   and seo["initial"]["dropzoneRole"] == "button" and seo["initial"]["dropzoneTab"] == "0"
@@ -1032,6 +1094,22 @@ def main():
                   and seo["slots"]["cmRect"]["w"] == seo["slots"]["uploadRect"]["w"]
                   and seo["slots"]["cmInsideResult"] is False,
                   f"{seo['slots']['cmTitle']} · {seo['slots']['cmHref']} · upload bottom={seo['slots']['uploadRect']['bottom'] if seo['slots']['uploadRect'] else None} / mid top={seo['slots']['cmRect']['top'] if seo['slots']['cmRect'] else None}")
+            check("slots.ebook_guide_active", "기본 상태에서 ebookGuide(2팀 전자책) 활성: 카드형<article> · 지정 kicker·제목·가격·구성칩·CTA · 새 창 noopener(비스폰서) · 쿠팡 파트너스 문구 없음",
+                  seo["slots"]["egHidden"] is False and seo["slots"]["egState"] == "active" and seo["slots"]["egVisible"] is True
+                  and seo["slots"]["egTag"] == "ARTICLE" and seo["slots"]["egKicker"] == "함께 보면 좋은 실전 가이드"
+                  and seo["slots"]["egTitle"] == EBOOK_GUIDE_TITLE and len(seo["slots"]["egDesc"]) > 40
+                  and seo["slots"]["egPoints"] == ["31일 무지출 스탬프 캘린더", "고정비·구독 점검표", "72시간 보류함·1월 결산"]
+                  and seo["slots"]["egPrice"] == EBOOK_GUIDE_PRICE and "크티 PDF 워크북" in seo["slots"]["egNote"]
+                  and seo["slots"]["egCta"] == EBOOK_GUIDE_CTA and seo["slots"]["egHref"] == EBOOK_GUIDE_URL
+                  and seo["slots"]["egTarget"] == "_blank" and seo["slots"]["egRel"] == "noopener"
+                  and "쿠팡 파트너스" not in seo["slots"]["egText"]
+                  and seo["slots"]["egInsideResult"] is False,
+                  f"{seo['slots']['egTitle']} · {seo['slots']['egHref']} · {seo['slots']['egRel']}")
+            check("slots.ebook_guide_position", "전자책 가이드 카드는 결과 영역(#result) 아래·광고 슬롯(#slots) 위에 분리 배치",
+                  bool(seo["slots"]["egRect"]) and seo["slots"]["egVisible"]
+                  and seo["slots"]["egInsideResult"] is False
+                  and seo["slots"]["egAfterResult"] is True and seo["slots"]["egBeforeSlots"] is True,
+                  f"egRect={seo['slots']['egRect']} · afterResult={seo['slots']['egAfterResult']} · beforeSlots={seo['slots']['egBeforeSlots']}")
             check("slots.adsense_container", "AdSense 준비 컨테이너 존재 · 숨김 · data-ad-ready/slot 속성 · 외부 스크립트 없음",
                   seo["slots"]["adHidden"] is True and seo["slots"]["adReady"] == "true"
                   and seo["slots"]["adSlotName"] == "spend-auto-classifier-below-results" and seo["slots"]["adHtml"] == ""
@@ -2016,6 +2094,22 @@ def main():
             page.evaluate("() => document.getElementById('coupang-mid-slot').scrollIntoView({block: 'center'})")
             page.wait_for_timeout(150)
             page.screenshot(path=os.path.join(PREVIEWS, "coupang_mid_context.png"))
+            ebook_geo = page.evaluate("""() => {
+                const el = document.getElementById('ebook-guide-card');
+                const res = document.getElementById('result');
+                const sl = document.getElementById('slots');
+                if (!el || !res || !sl) return null;
+                const er = el.getBoundingClientRect(), rr = res.getBoundingClientRect(), sr = sl.getBoundingClientRect();
+                return {visible: el.offsetParent !== null && er.height > 0, w: Math.round(er.width), h: Math.round(er.height),
+                        top: Math.round(er.top + window.scrollY), resBottom: Math.round(rr.bottom + window.scrollY), slotsTop: Math.round(sr.top + window.scrollY),
+                        href: document.getElementById('ebook-guide-cta').getAttribute('href'), overflow: document.documentElement.scrollWidth};
+            }""")
+            check("slots.ebook_guide_visible", "전자책 가이드 카드가 결과 아래·광고 슬롯 위에 실제 노출(폭 1120px 이내 · 높이 > 120 · 링크 유지 · 가로 스크롤 0)",
+                  bool(ebook_geo) and ebook_geo["visible"] and ebook_geo["w"] <= 1120 and ebook_geo["h"] > 120
+                  and ebook_geo["top"] >= ebook_geo["resBottom"] - 1 and ebook_geo["top"] < ebook_geo["slotsTop"]
+                  and ebook_geo["href"] == EBOOK_GUIDE_URL and ebook_geo["overflow"] <= 1280,
+                  json.dumps(ebook_geo, ensure_ascii=False))
+            page.locator("#ebook-guide-slot").screenshot(path=os.path.join(PREVIEWS, "ebook_guide_card.png"))
 
             # 데스크톱 오버플로
             ov_d = overflow_info(page)
@@ -2075,7 +2169,11 @@ def main():
                         bannerHref: q('#ai-finder-cta') ? q('#ai-finder-cta').getAttribute('href') : '',
                         midWidth: q('.tip-pick') ? Math.round(q('.tip-pick').getBoundingClientRect().width) : 0,
                         midHref: q('#coupang-mid-card') ? q('#coupang-mid-card').getAttribute('href') : '',
-                        midVisible: !!(q('.tip-pick') && q('.tip-pick').offsetParent !== null)
+                        midVisible: !!(q('.tip-pick') && q('.tip-pick').offsetParent !== null),
+                        ebookWidth: q('#ebook-guide-card') ? Math.round(q('#ebook-guide-card').getBoundingClientRect().width) : 0,
+                        ebookHeight: q('#ebook-guide-card') ? Math.round(q('#ebook-guide-card').getBoundingClientRect().height) : 0,
+                        ebookHref: q('#ebook-guide-cta') ? q('#ebook-guide-cta').getAttribute('href') : '',
+                        ebookVisible: !!(q('#ebook-guide-card') && q('#ebook-guide-card').offsetParent !== null)
                     };
                 }"""
             )
@@ -2083,11 +2181,12 @@ def main():
             check("layout.mobile_cards_table", "모바일 표가 카드형으로 전환(td flex/block · tr 둥근 카드 · data-label ::before)",
                   mob["tdDisplay"] in ("block", "flex") and mob["trRadius"] != "0px" and '날짜' in mob["tdBefore"] and mob["trWidth"] <= 390,
                   json.dumps(mob, ensure_ascii=False)[:140])
-            check("layout.mobile_widths", "모바일 390px: 요약·표 카드·배너·중간 쿠팡 카드 폭 390px 이내 · 주요 버튼 높이 44px 이상",
+            check("layout.mobile_widths", "모바일 390px: 요약·표 카드·배너·중간 쿠팡 카드·전자책 가이드 폭 390px 이내 · 주요 버튼 높이 44px 이상",
                   mob["summaryWidth"] <= 390 and mob["tableCardWidth"] <= 390 and mob["bannerWidth"] <= 390
                   and mob["minPrimaryBtn"] >= 44 and mob["bannerHref"] == AI_FINDER_URL
-                  and mob["midVisible"] and mob["midWidth"] <= 390 and mob["midHref"] == MID_COUPANG_URL,
-                  f"summary {mob['summaryWidth']} / table {mob['tableCardWidth']} / banner {mob['bannerWidth']} / mid {mob['midWidth']} / btn {mob['minPrimaryBtn']}")
+                  and mob["midVisible"] and mob["midWidth"] <= 390 and mob["midHref"] == MID_COUPANG_URL
+                  and mob["ebookVisible"] and mob["ebookWidth"] <= 390 and mob["ebookHeight"] > 200 and mob["ebookHref"] == EBOOK_GUIDE_URL,
+                  f"summary {mob['summaryWidth']} / table {mob['tableCardWidth']} / banner {mob['bannerWidth']} / mid {mob['midWidth']} / ebook {mob['ebookWidth']}x{mob['ebookHeight']} / btn {mob['minPrimaryBtn']}")
             # 모바일 카테고리 재지정 동작
             pm.select_option('tr[data-tx="tx-23"] .cat-select', "supplies")
             pm.wait_for_timeout(150)
@@ -2113,6 +2212,7 @@ def main():
                   f"{os.path.getsize(os.path.join(PREVIEWS, 'og.png')) if og_ok else 0} bytes")
             for f in ["landing.png", "landing_full.png", "result.png", "result_full.png", "breakdown.png", "table.png",
                       "household.png", "result_household.png", "slots_active.png", "slots_section.png",
+                      "ebook_guide_card.png",
                       "multi_files_result.png", "multi_files_result_full.png",
                       "mobile_landing.png", "mobile_result.png", "mobile_full.png", "full_result_page.png"]:
                 fp = os.path.join(PREVIEWS, f)
